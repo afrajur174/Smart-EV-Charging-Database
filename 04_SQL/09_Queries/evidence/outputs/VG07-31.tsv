@@ -1,0 +1,11 @@
+region_id	detected_class	faults	unresolved	mean_clear_minutes
+1	blocking	450	0	30.06
+1	critical	781	0	12.00
+2	blocking	383	0	30.06
+2	critical	673	0	12.00
+3	blocking	333	0	29.86
+3	critical	586	0	12.00
+4	blocking	284	0	30.16
+4	critical	456	0	12.00
+5	blocking	216	0	29.78
+5	critical	379	0	12.00

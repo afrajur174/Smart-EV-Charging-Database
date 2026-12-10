@@ -1,0 +1,114 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "6.42"
+    },
+    "ordering_operation": {
+      "using_temporary_table": true,
+      "using_filesort": true,
+      "cost_info": {
+        "sort_cost": "1.03"
+      },
+      "nested_loop": [
+        {
+          "table": {
+            "table_name": "o",
+            "access_type": "ref",
+            "possible_keys": [
+              "PRIMARY",
+              "ix_vehicle_ownerships_user_id"
+            ],
+            "key": "ix_vehicle_ownerships_user_id",
+            "used_key_parts": [
+              "user_id"
+            ],
+            "key_length": "4",
+            "ref": [
+              "const"
+            ],
+            "rows_examined_per_scan": 2,
+            "rows_produced_per_join": 2,
+            "filtered": "100.00",
+            "cost_info": {
+              "read_cost": "1.57",
+              "eval_cost": "0.20",
+              "prefix_cost": "1.77",
+              "data_read_per_join": "64"
+            },
+            "used_columns": [
+              "ownership_id",
+              "vehicle_id",
+              "user_id"
+            ]
+          }
+        },
+        {
+          "table": {
+            "table_name": "s",
+            "access_type": "ref",
+            "possible_keys": [
+              "ix_charging_sessions_port_id",
+              "ix_charging_sessions_ownership_id"
+            ],
+            "key": "ix_charging_sessions_ownership_id",
+            "used_key_parts": [
+              "ownership_id"
+            ],
+            "key_length": "4",
+            "ref": [
+              "voltgrid-bench10k.o.ownership_id"
+            ],
+            "rows_examined_per_scan": 4,
+            "rows_produced_per_join": 1,
+            "filtered": "11.11",
+            "cost_info": {
+              "read_cost": "2.33",
+              "eval_cost": "0.10",
+              "prefix_cost": "5.03",
+              "data_read_per_join": "1K"
+            },
+            "used_columns": [
+              "session_id",
+              "port_id",
+              "ownership_id",
+              "session_state",
+              "initiated_at"
+            ],
+            "attached_condition": "((`voltgrid-bench10k`.`s`.`initiated_at` >= TIMESTAMP'2025-06-30 16:00:00') and (`voltgrid-bench10k`.`s`.`initiated_at` < TIMESTAMP'2025-12-31 16:00:00'))"
+          }
+        },
+        {
+          "table": {
+            "table_name": "p",
+            "access_type": "eq_ref",
+            "possible_keys": [
+              "PRIMARY"
+            ],
+            "key": "PRIMARY",
+            "used_key_parts": [
+              "port_id"
+            ],
+            "key_length": "4",
+            "ref": [
+              "voltgrid-bench10k.s.port_id"
+            ],
+            "rows_examined_per_scan": 1,
+            "rows_produced_per_join": 1,
+            "filtered": "100.00",
+            "cost_info": {
+              "read_cost": "0.26",
+              "eval_cost": "0.10",
+              "prefix_cost": "5.39",
+              "data_read_per_join": "66"
+            },
+            "used_columns": [
+              "port_id",
+              "port_code"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

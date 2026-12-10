@@ -1,0 +1,7 @@
+connector_code	session_state	started_sessions	mean_minutes	longest_seconds
+AC	completed	30960	41.18	3600
+AC	interrupted	935	26.56	2160
+DC_A	completed	31743	41.06	3600
+DC_A	interrupted	929	26.71	2160
+DC_B	completed	32450	41.21	3600
+DC_B	interrupted	1011	26.38	2160

@@ -1,0 +1,8 @@
+-> Sort: r.booking_state  (actual time=0.141..0.141 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=0.132..0.132 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=0.13..0.13 rows=1 loops=1)
+            -> Nested loop inner join  (cost=14.5 rows=4.47) (actual time=0.0741..0.113 rows=4 loops=1)
+                -> Covering index lookup on p using uq_charging_ports_station_id_port_code (station_id=1)  (cost=0.451 rows=2) (actual time=0.0135..0.0144 rows=2 loops=1)
+                -> Filter: ((r.booked_from >= TIMESTAMP'2025-02-28 16:00:00') and (r.booked_from < TIMESTAMP'2025-03-31 16:00:00'))  (cost=5.14 rows=2.24) (actual time=0.0426..0.0483 rows=2 loops=2)
+                    -> Index lookup on r using ix_reservations_port_id (port_id=p.port_id)  (cost=5.14 rows=20.1) (actual time=0.0398..0.0451 rows=18.5 loops=2)
+

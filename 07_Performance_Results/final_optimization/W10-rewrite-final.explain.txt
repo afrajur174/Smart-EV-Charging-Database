@@ -1,0 +1,203 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "2536.17"
+    },
+    "ordering_operation": {
+      "using_filesort": false,
+      "grouping_operation": {
+        "using_temporary_table": true,
+        "using_filesort": true,
+        "nested_loop": [
+          {
+            "table": {
+              "table_name": "fault_events",
+              "access_type": "ALL",
+              "rows_examined_per_scan": 4450,
+              "rows_produced_per_join": 494,
+              "filtered": "11.11",
+              "cost_info": {
+                "read_cost": "403.57",
+                "eval_cost": "49.43",
+                "prefix_cost": "453.00",
+                "data_read_per_join": "540K"
+              },
+              "used_columns": [
+                "fault_id",
+                "station_id",
+                "port_id",
+                "detected_at",
+                "detected_class"
+              ],
+              "attached_condition": "((`voltgrid`.`fault_events`.`detected_at` >= TIMESTAMP'2025-05-31 16:00:00') and (`voltgrid`.`fault_events`.`detected_at` < TIMESTAMP'2025-06-30 16:00:00'))"
+            }
+          },
+          {
+            "table": {
+              "table_name": "fp",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "port_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "voltgrid.fault_events.port_id"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 494,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "123.59",
+                "eval_cost": "49.43",
+                "prefix_cost": "626.02",
+                "data_read_per_join": "30K"
+              },
+              "used_columns": [
+                "port_id",
+                "station_id"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "s",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "station_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "func"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 494,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "123.59",
+                "eval_cost": "49.43",
+                "prefix_cost": "799.04",
+                "data_read_per_join": "401K"
+              },
+              "used_columns": [
+                "station_id",
+                "region_id"
+              ],
+              "attached_condition": "(`voltgrid`.`s`.`station_id` = coalesce(`voltgrid`.`fault_events`.`station_id`,`voltgrid`.`fp`.`station_id`))"
+            }
+          },
+          {
+            "table": {
+              "table_name": "m",
+              "access_type": "ref",
+              "possible_keys": [
+                "<auto_key0>"
+              ],
+              "key": "<auto_key0>",
+              "used_key_parts": [
+                "fault_id"
+              ],
+              "key_length": "9",
+              "ref": [
+                "voltgrid.fault_events.fault_id"
+              ],
+              "rows_examined_per_scan": 10,
+              "rows_produced_per_join": 4963,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "1240.81",
+                "eval_cost": "496.32",
+                "prefix_cost": "2536.17",
+                "data_read_per_join": "155K"
+              },
+              "used_columns": [
+                "fault_id",
+                "tasks",
+                "first_start"
+              ],
+              "materialized_from_subquery": {
+                "using_temporary_table": true,
+                "dependent": false,
+                "cacheable": true,
+                "query_block": {
+                  "select_id": 3,
+                  "cost_info": {
+                    "query_cost": "980.26"
+                  },
+                  "grouping_operation": {
+                    "using_temporary_table": true,
+                    "using_filesort": false,
+                    "nested_loop": [
+                      {
+                        "table": {
+                          "table_name": "fault_events",
+                          "access_type": "ALL",
+                          "possible_keys": [
+                            "PRIMARY"
+                          ],
+                          "rows_examined_per_scan": 4450,
+                          "rows_produced_per_join": 494,
+                          "filtered": "11.11",
+                          "cost_info": {
+                            "read_cost": "403.57",
+                            "eval_cost": "49.43",
+                            "prefix_cost": "453.00",
+                            "data_read_per_join": "540K"
+                          },
+                          "used_columns": [
+                            "fault_id",
+                            "detected_at"
+                          ],
+                          "attached_condition": "((`voltgrid`.`fault_events`.`detected_at` >= TIMESTAMP'2025-05-31 16:00:00') and (`voltgrid`.`fault_events`.`detected_at` < TIMESTAMP'2025-06-30 16:00:00'))"
+                        }
+                      },
+                      {
+                        "table": {
+                          "table_name": "m",
+                          "access_type": "ref",
+                          "possible_keys": [
+                            "ix_maintenance_tasks_fault_id"
+                          ],
+                          "key": "ix_maintenance_tasks_fault_id",
+                          "used_key_parts": [
+                            "fault_id"
+                          ],
+                          "key_length": "9",
+                          "ref": [
+                            "voltgrid.fault_events.fault_id"
+                          ],
+                          "rows_examined_per_scan": 3,
+                          "rows_produced_per_join": 1506,
+                          "filtered": "100.00",
+                          "cost_info": {
+                            "read_cost": "376.62",
+                            "eval_cost": "150.65",
+                            "prefix_cost": "980.26",
+                            "data_read_per_join": "1M"
+                          },
+                          "used_columns": [
+                            "task_id",
+                            "fault_id",
+                            "started_at"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,1885 @@
+{
+  "status": "PASS",
+  "failures": {},
+  "records": [
+    {
+      "id": "VG07-01",
+      "category": "Network",
+      "title": "Regional infrastructure inventory",
+      "description": "Count stations, ports and nameplate capacity by region. Outer joins retain regions with no installed equipment.",
+      "check": "sum:ports",
+      "reference": "SELECT COUNT(*) FROM charging_ports",
+      "tables": [
+        "charging_ports",
+        "regions",
+        "stations"
+      ],
+      "columns": [
+        "region_code",
+        "stations",
+        "ports",
+        "rated_kw"
+      ],
+      "row_count": 5,
+      "sample": [
+        [
+          "BEI",
+          "70",
+          "232",
+          "15809.000"
+        ],
+        [
+          "HAN",
+          "40",
+          "133",
+          "8766.000"
+        ],
+        [
+          "NAN",
+          "50",
+          "167",
+          "11659.000"
+        ]
+      ],
+      "output_sha256": "9cb1e003af64a742f42447cbfdfbbb87124cfe4c8bad7ed293dccf9b19dd93cb",
+      "sql_sha256": "ad98c8fe3de940565cce25f707e450b45d03114f8bde8fda3eff0d814a4609f6",
+      "execution_seconds": 0.072361,
+      "validation": {
+        "method": "sum:ports",
+        "expected": "1000",
+        "observed": "1000"
+      }
+    },
+    {
+      "id": "VG07-02",
+      "category": "Network",
+      "title": "Station-size mix",
+      "description": "Classify stations by deployed port count using a station-level CTE. This distinguishes site size from regional totals.",
+      "check": "sum:stations",
+      "reference": "SELECT COUNT(*) FROM stations",
+      "tables": [
+        "charging_ports",
+        "stations"
+      ],
+      "columns": [
+        "port_count",
+        "stations"
+      ],
+      "row_count": 4,
+      "sample": [
+        [
+          "2",
+          "100"
+        ],
+        [
+          "3",
+          "80"
+        ],
+        [
+          "4",
+          "80"
+        ]
+      ],
+      "output_sha256": "2bdd6ebe7b87803066c79b92074581a4cc3e02e9204c2e7273d6c29fae215777",
+      "sql_sha256": "d85c9b0066aa693563bfbbb0da63587e4d80402c404fa6e2f80fa7c8dd3a7dbf",
+      "execution_seconds": 0.07844,
+      "validation": {
+        "method": "sum:stations",
+        "expected": "300",
+        "observed": "300"
+      }
+    },
+    {
+      "id": "VG07-03",
+      "category": "Network",
+      "title": "Connector and rated-power inventory",
+      "description": "Summarize the supply mix by charging mode and connector with min, mean and max output.",
+      "check": "sum:ports",
+      "reference": "SELECT COUNT(*) FROM charging_ports",
+      "tables": [
+        "charging_ports",
+        "connector_types"
+      ],
+      "columns": [
+        "mode",
+        "connector_code",
+        "ports",
+        "minimum_kw",
+        "mean_kw",
+        "maximum_kw"
+      ],
+      "row_count": 3,
+      "sample": [
+        [
+          "ac",
+          "AC",
+          "333",
+          "7.000",
+          "13.36",
+          "22.000"
+        ],
+        [
+          "dc",
+          "DC_A",
+          "334",
+          "50.000",
+          "95.24",
+          "150.000"
+        ],
+        [
+          "dc",
+          "DC_B",
+          "333",
+          "50.000",
+          "96.73",
+          "150.000"
+        ]
+      ],
+      "output_sha256": "9cec8ad66ae5ec3823ee2014dc417fd1beb2f0b37f5667725cffd91a55ffb755",
+      "sql_sha256": "e5bf45511d76801a183264c01f4c7a5f3337e9c3b331e1a28782e7d6f55d833c",
+      "execution_seconds": 0.074621,
+      "validation": {
+        "method": "sum:ports",
+        "expected": "1000",
+        "observed": "1000"
+      }
+    },
+    {
+      "id": "VG07-04",
+      "category": "Network",
+      "title": "Current station administrative state",
+      "description": "Group the latest open-ended station states by region and count sites outside service.",
+      "check": "sum:stations",
+      "reference": "SELECT COUNT(*) FROM stations",
+      "tables": [
+        "regions",
+        "station_status_history",
+        "stations"
+      ],
+      "columns": [
+        "region_code",
+        "admin_state",
+        "stations"
+      ],
+      "row_count": 5,
+      "sample": [
+        [
+          "BEI",
+          "in_service",
+          "70"
+        ],
+        [
+          "HAN",
+          "in_service",
+          "40"
+        ],
+        [
+          "NAN",
+          "in_service",
+          "50"
+        ]
+      ],
+      "output_sha256": "ab36f6972867d2f62827eb997bdfced4a5d7628ebb5af60ed1d4a1cc9b352460",
+      "sql_sha256": "93f6ca3523f57b516b1af531041ae41f6b32358702f5093b5ae0ec5d198e8a73",
+      "execution_seconds": 0.095576,
+      "validation": {
+        "method": "sum:stations",
+        "expected": "300",
+        "observed": "300"
+      }
+    },
+    {
+      "id": "VG07-05",
+      "category": "Network",
+      "title": "Recorded port suspension hours",
+      "description": "Measure downtime from closed administrative-history intervals. This estimates scheduled status time independent of session activity.",
+      "check": "sum:suspended_seconds",
+      "reference": "SELECT COALESCE(SUM(TIMESTAMPDIFF(SECOND,effective_from,effective_to)),0) FROM port_status_history WHERE admin_state<>'in_service' AND effective_to IS NOT NULL",
+      "tables": [
+        "charging_ports",
+        "port_status_history",
+        "stations"
+      ],
+      "columns": [
+        "region_id",
+        "affected_ports",
+        "suspended_seconds",
+        "port_hours"
+      ],
+      "row_count": 5,
+      "sample": [
+        [
+          "1",
+          "80",
+          "216000",
+          "60.00"
+        ],
+        [
+          "2",
+          "70",
+          "189000",
+          "52.50"
+        ],
+        [
+          "3",
+          "60",
+          "162000",
+          "45.00"
+        ]
+      ],
+      "output_sha256": "6db14b3075573181a73bda19b01a474f98cadebb6a7edcd9dff3a73a7512dbd7",
+      "sql_sha256": "76205257228008abd090a760b9e7b036754c0302036e7e13c2019d28197eb7ae",
+      "execution_seconds": 0.075967,
+      "validation": {
+        "method": "sum:suspended_seconds",
+        "expected": "810000",
+        "observed": "810000"
+      }
+    },
+    {
+      "id": "VG07-06",
+      "category": "Customer",
+      "title": "Eligibility and registrations by month",
+      "description": "Group registered accounts by local month and eligibility for a simple customer lifecycle view.",
+      "check": "sum:users",
+      "reference": "SELECT COUNT(*) FROM users",
+      "tables": [
+        "users"
+      ],
+      "columns": [
+        "local_month",
+        "eligibility",
+        "users"
+      ],
+      "row_count": 2,
+      "sample": [
+        [
+          "2024-07",
+          "active",
+          "4852"
+        ],
+        [
+          "2024-07",
+          "deactivated",
+          "148"
+        ]
+      ],
+      "output_sha256": "9687ad6035755843df4c55202dab52f76a1d93960d5007a67321d4f9701b0bda",
+      "sql_sha256": "632b316f7d557f2b93bf05798d061d71c4641a6e770ba9f7230a49e6ee5fd6e0",
+      "execution_seconds": 0.100428,
+      "validation": {
+        "method": "sum:users",
+        "expected": "5000",
+        "observed": "5000"
+      }
+    },
+    {
+      "id": "VG07-07",
+      "category": "Customer",
+      "title": "Current EV ownership distribution",
+      "description": "Count current vehicles per customer with a left join, including customers who own none.",
+      "check": "sum:vehicles",
+      "reference": "SELECT COUNT(*) FROM vehicles",
+      "tables": [
+        "users",
+        "vehicle_ownerships"
+      ],
+      "columns": [
+        "vehicle_count",
+        "customers",
+        "vehicles"
+      ],
+      "row_count": 3,
+      "sample": [
+        [
+          "0",
+          "3180",
+          "0"
+        ],
+        [
+          "1",
+          "1640",
+          "1640"
+        ],
+        [
+          "2",
+          "180",
+          "360"
+        ]
+      ],
+      "output_sha256": "38dfa17002fa4ca4256a63a17dcb1f5baf5804056296f1118a0a462bff944063",
+      "sql_sha256": "7297ab41c2428fcf3dac2aefd2c3cc7ca4638076f06ed035e3c45fa722969546",
+      "execution_seconds": 0.103523,
+      "validation": {
+        "method": "sum:vehicles",
+        "expected": "2000",
+        "observed": "2000"
+      }
+    },
+    {
+      "id": "VG07-08",
+      "category": "Customer",
+      "title": "Ownership transfers through the year",
+      "description": "Use sequence numbers per vehicle to distinguish transfers from initial registrations.",
+      "check": "sum:transfers",
+      "reference": "SELECT COUNT(*)-(SELECT COUNT(*) FROM vehicles) FROM vehicle_ownerships",
+      "tables": [
+        "vehicle_ownerships"
+      ],
+      "columns": [
+        "local_month",
+        "transfers"
+      ],
+      "row_count": 1,
+      "sample": [
+        [
+          "2025-07",
+          "200"
+        ]
+      ],
+      "output_sha256": "f48c77be5abc9a9973671e77105303fc938d2251c3aac31e510ee7e2e27d8ebe",
+      "sql_sha256": "d26161db6d199eae608fd9b56824193fcbfbe8a7d4a5a16550b0c059ed25d67f",
+      "execution_seconds": 0.098302,
+      "validation": {
+        "method": "sum:transfers",
+        "expected": "200",
+        "observed": "200"
+      }
+    },
+    {
+      "id": "VG07-09",
+      "category": "Customer",
+      "title": "EV model and connector coverage",
+      "description": "Show fleet size by EV model alongside the number of permitted connector types. Pre-aggregation avoids multiplying fleet counts.",
+      "check": "sum:vehicles",
+      "reference": "SELECT COUNT(*) FROM vehicles",
+      "tables": [
+        "vehicle_model_connectors",
+        "vehicle_models",
+        "vehicles"
+      ],
+      "columns": [
+        "model_code",
+        "vehicles",
+        "compatible_connectors"
+      ],
+      "row_count": 30,
+      "sample": [
+        [
+          "SIM_M01",
+          "72",
+          "1"
+        ],
+        [
+          "SIM_M02",
+          "74",
+          "1"
+        ],
+        [
+          "SIM_M03",
+          "62",
+          "1"
+        ]
+      ],
+      "output_sha256": "c34d4163e0787a4a56fb8f477d97e01f8d3299e22c45ab048f6e5f7c993e309a",
+      "sql_sha256": "d6ccde84d24648b8ef137927fc13700b9c75eff967d81cf235a71436ae9cb103",
+      "execution_seconds": 0.07037,
+      "validation": {
+        "method": "sum:vehicles",
+        "expected": "2000",
+        "observed": "2000"
+      }
+    },
+    {
+      "id": "VG07-10",
+      "category": "Customer",
+      "title": "Customer charging history",
+      "description": "Retrieve one representative customer's July?December history across ownership periods with a range on initiation time.",
+      "check": "rows",
+      "reference": "SELECT COUNT(*) FROM charging_sessions WHERE initiated_at >= '2025-06-30 16:00:00' AND initiated_at < '2025-12-31 16:00:00' AND ownership_id IN (SELECT ownership_id FROM vehicle_ownerships WHERE user_id=1)",
+      "tables": [
+        "charging_ports",
+        "charging_sessions",
+        "vehicle_ownerships"
+      ],
+      "columns": [
+        "session_id",
+        "initiated_at",
+        "session_state",
+        "port_code",
+        "vehicle_id"
+      ],
+      "row_count": 1,
+      "sample": [
+        [
+          "7157",
+          "2025-07-01 12:03:30.000000",
+          "completed",
+          "SIM_P0673",
+          "1"
+        ]
+      ],
+      "output_sha256": "0b76d21637ee9465a4a0fedb96e54c6fca2b0439fba5e4068994842f8692ad04",
+      "sql_sha256": "11b0b814b8604a5cbedcb33737d68f012d310506383707f635ad9926228995e4",
+      "execution_seconds": 0.06922,
+      "validation": {
+        "method": "rows",
+        "expected": "1",
+        "observed": "1"
+      }
+    },
+    {
+      "id": "VG07-11",
+      "category": "Reservation",
+      "title": "Reservation outcomes by region",
+      "description": "Report fulfilled, expired, canceled and rejected counts and conversion as a proportion of all requests.",
+      "check": "sum:requests",
+      "reference": "SELECT COUNT(*) FROM reservations",
+      "tables": [
+        "charging_ports",
+        "regions",
+        "reservations",
+        "stations"
+      ],
+      "columns": [
+        "region_code",
+        "requests",
+        "fulfilled",
+        "expired",
+        "canceled",
+        "rejected",
+        "fulfilled_pct"
+      ],
+      "row_count": 5,
+      "sample": [
+        [
+          "BEI",
+          "9251",
+          "6978",
+          "769",
+          "758",
+          "746",
+          "75.43"
+        ],
+        [
+          "HAN",
+          "5097",
+          "3807",
+          "425",
+          "449",
+          "416",
+          "74.69"
+        ],
+        [
+          "NAN",
+          "5962",
+          "4482",
+          "495",
+          "491",
+          "494",
+          "75.18"
+        ]
+      ],
+      "output_sha256": "8bb950fc13bdb88c94d09b4b8cc37e08b1d0c1632f4f2dced3f6ac251203e6ca",
+      "sql_sha256": "6469afd0bc187b4622744f87c24461ded78a17369dfabb5fc580ac8b55454ed8",
+      "execution_seconds": 0.23611,
+      "validation": {
+        "method": "sum:requests",
+        "expected": "40124",
+        "observed": "40124"
+      }
+    },
+    {
+      "id": "VG07-12",
+      "category": "Reservation",
+      "title": "Lead time by outcome",
+      "description": "Measure booking lead time in minutes, split by outcome. Rejected and canceled requests remain visible.",
+      "check": "sum:requests",
+      "reference": "SELECT COUNT(*) FROM reservations",
+      "tables": [
+        "reservations"
+      ],
+      "columns": [
+        "booking_state",
+        "requests",
+        "minimum_minutes",
+        "mean_minutes",
+        "maximum_minutes"
+      ],
+      "row_count": 4,
+      "sample": [
+        [
+          "canceled",
+          "3333",
+          "60",
+          "1828.50",
+          "3600"
+        ],
+        [
+          "expired",
+          "3334",
+          "60",
+          "1823.49",
+          "3600"
+        ],
+        [
+          "fulfilled",
+          "30124",
+          "60",
+          "1826.95",
+          "3600"
+        ]
+      ],
+      "output_sha256": "0d71a0522d2a8665c187564283675f12c5dbfd3b253ece495ec9a56f03229065",
+      "sql_sha256": "f0ae552c24dcfea6d99c476b7fd734429e0f0445deb07d087ff19b8c8cf15b3f",
+      "execution_seconds": 0.142892,
+      "validation": {
+        "method": "sum:requests",
+        "expected": "40124",
+        "observed": "40124"
+      }
+    },
+    {
+      "id": "VG07-13",
+      "category": "Reservation",
+      "title": "Fulfilled reservation-to-session join",
+      "description": "Use a correlated existence check to report fulfillment cardinality without materializing a joined metric table.",
+      "check": "sum:linked",
+      "reference": "SELECT COUNT(reservation_id) FROM charging_sessions",
+      "tables": [
+        "charging_sessions",
+        "reservations"
+      ],
+      "columns": [
+        "booking_state",
+        "requests",
+        "linked"
+      ],
+      "row_count": 4,
+      "sample": [
+        [
+          "canceled",
+          "3333",
+          "0"
+        ],
+        [
+          "expired",
+          "3334",
+          "0"
+        ],
+        [
+          "fulfilled",
+          "30124",
+          "30124"
+        ]
+      ],
+      "output_sha256": "068675964e03f778a1e9b39bc2ab6c37912a665a175730c4f847b759b049bb79",
+      "sql_sha256": "94b210db8ca24e2589ef99257776732b10f7f0ce1f3dc6389d9fa7699be5b854",
+      "execution_seconds": 0.281474,
+      "validation": {
+        "method": "sum:linked",
+        "expected": "30124",
+        "observed": "30124"
+      }
+    },
+    {
+      "id": "VG07-14",
+      "category": "Reservation",
+      "title": "March reservation outcomes for one station",
+      "description": "Show the outcome mix for the inclusive local March start and exclusive April start at station 1.",
+      "check": "sum:requests",
+      "reference": "SELECT COUNT(*) FROM reservations WHERE booked_from >= '2025-02-28 16:00:00' AND booked_from < '2025-03-31 16:00:00' AND port_id IN(SELECT port_id FROM charging_ports WHERE station_id=1)",
+      "tables": [
+        "charging_ports",
+        "reservations"
+      ],
+      "columns": [
+        "booking_state",
+        "requests"
+      ],
+      "row_count": 3,
+      "sample": [
+        [
+          "expired",
+          "1"
+        ],
+        [
+          "fulfilled",
+          "4"
+        ],
+        [
+          "rejected",
+          "1"
+        ]
+      ],
+      "output_sha256": "cf97e92e9705c9586aaad77def71ad78e8dcc7a558772a437cff65951911896d",
+      "sql_sha256": "a429fd641ab843ee1c1d9e5c42a115878fd35193ae5663b7a96ad81ac6de1f33",
+      "execution_seconds": 0.069824,
+      "validation": {
+        "method": "sum:requests",
+        "expected": "6",
+        "observed": "6"
+      }
+    },
+    {
+      "id": "VG07-15",
+      "category": "Reservation",
+      "title": "Reservation cancellation by local weekday",
+      "description": "Compare cancellation outcomes by booked weekday and include the denominator alongside the rate.",
+      "check": "sum:requests",
+      "reference": "SELECT COUNT(*) FROM reservations",
+      "tables": [
+        "reservations"
+      ],
+      "columns": [
+        "weekday_monday_1",
+        "requests",
+        "canceled",
+        "cancellation_pct"
+      ],
+      "row_count": 7,
+      "sample": [
+        [
+          "1",
+          "5557",
+          "429",
+          "7.72"
+        ],
+        [
+          "2",
+          "5596",
+          "467",
+          "8.35"
+        ],
+        [
+          "3",
+          "5923",
+          "531",
+          "8.97"
+        ]
+      ],
+      "output_sha256": "8883e91d6d996d6415935dfcef6763b9dbf5018dce838e5951fa0963ffde744d",
+      "sql_sha256": "7722d456215c847226500bc6897493f5dc644ef3aed84d0124ba7c3f935be33f",
+      "execution_seconds": 0.122755,
+      "validation": {
+        "method": "sum:requests",
+        "expected": "40124",
+        "observed": "40124"
+      }
+    },
+    {
+      "id": "VG07-16",
+      "category": "Charging",
+      "title": "Regional monthly charging volume",
+      "description": "Combine multiple joins with conditional counts, showing Q2 monthly state volumes and actual starts.",
+      "check": "sum:sessions",
+      "reference": "SELECT COUNT(*) FROM charging_sessions WHERE initiated_at >= '2025-03-31 16:00:00' AND initiated_at < '2025-06-30 16:00:00'",
+      "tables": [
+        "charging_ports",
+        "charging_sessions",
+        "regions",
+        "stations"
+      ],
+      "columns": [
+        "region_code",
+        "local_month",
+        "sessions",
+        "started",
+        "interrupted"
+      ],
+      "row_count": 15,
+      "sample": [
+        [
+          "BEI",
+          "2025-04",
+          "1823",
+          "1791",
+          "59"
+        ],
+        [
+          "BEI",
+          "2025-05",
+          "1967",
+          "1920",
+          "49"
+        ],
+        [
+          "BEI",
+          "2025-06",
+          "1905",
+          "1877",
+          "62"
+        ]
+      ],
+      "output_sha256": "c339fc90325fd552f8fb705b09c2a223fa912185bdbfd38e248bc140b8b3bf6b",
+      "sql_sha256": "3cd3455ca9efeb10a0705c27e6a6ab8479a8bb8be5d0eefbb998d4a592c3c175",
+      "execution_seconds": 0.336033,
+      "validation": {
+        "method": "sum:sessions",
+        "expected": "24811",
+        "observed": "24811"
+      }
+    },
+    {
+      "id": "VG07-17",
+      "category": "Charging",
+      "title": "Port appointment and walk-in timeline",
+      "description": "Retrieve the July?December session history for port 1 in time order, retaining each lifecycle outcome.",
+      "check": "rows",
+      "reference": "SELECT COUNT(session_id) FROM charging_sessions WHERE port_id=1 AND initiated_at >= '2025-06-30 16:00:00' AND initiated_at < '2025-12-31 16:00:00'",
+      "tables": [
+        "charging_sessions"
+      ],
+      "columns": [
+        "session_id",
+        "initiated_at",
+        "started_at",
+        "terminal_at",
+        "session_state",
+        "reservation_id"
+      ],
+      "row_count": 41,
+      "sample": [
+        [
+          "21816",
+          "2025-07-04 06:13:30.000000",
+          "2025-07-04 06:14:00.000000",
+          "2025-07-04 07:14:00.000000",
+          "completed",
+          "NULL"
+        ],
+        [
+          "43831",
+          "2025-07-07 00:00:30.000000",
+          "2025-07-07 00:01:00.000000",
+          "2025-07-07 00:36:00.000000",
+          "completed",
+          "13178"
+        ],
+        [
+          "33616",
+          "2025-07-08 02:12:30.000000",
+          "2025-07-08 02:13:00.000000",
+          "2025-07-08 02:58:00.000000",
+          "completed",
+          "NULL"
+        ]
+      ],
+      "output_sha256": "9baf17c2a50a1dd19eadea14218d10dd5ebe08aac003b1d915057e7ea69a84c1",
+      "sql_sha256": "9944c9571c793090ccb57519e92ff7bcc42ed651c6eb87cd55804b8b7cda9bf0",
+      "execution_seconds": 0.089744,
+      "validation": {
+        "method": "rows",
+        "expected": "41",
+        "observed": "41"
+      }
+    },
+    {
+      "id": "VG07-18",
+      "category": "Charging",
+      "title": "Duration by connector and completion outcome",
+      "description": "Report duration for sessions that actually started using elapsed seconds and connector family.",
+      "check": "sum:started_sessions",
+      "reference": "SELECT COUNT(started_at) FROM charging_sessions",
+      "tables": [
+        "charging_ports",
+        "charging_sessions",
+        "connector_types"
+      ],
+      "columns": [
+        "connector_code",
+        "session_state",
+        "started_sessions",
+        "mean_minutes",
+        "longest_seconds"
+      ],
+      "row_count": 6,
+      "sample": [
+        [
+          "AC",
+          "completed",
+          "30960",
+          "41.18",
+          "3600"
+        ],
+        [
+          "AC",
+          "interrupted",
+          "935",
+          "26.56",
+          "2160"
+        ],
+        [
+          "DC_A",
+          "completed",
+          "31743",
+          "41.06",
+          "3600"
+        ]
+      ],
+      "output_sha256": "06f7bd039cb114cceafd1a1ceea5507150f2ca7419f30c895f14279e8f3813b6",
+      "sql_sha256": "4178220ddb9680810041e3c9b3fe5f14484b1eb5f7319a18ea8268fd9ad10f82",
+      "execution_seconds": 0.420862,
+      "validation": {
+        "method": "sum:started_sessions",
+        "expected": "98028",
+        "observed": "98028"
+      }
+    },
+    {
+      "id": "VG07-19",
+      "category": "Charging",
+      "title": "Hourly demand by admission type",
+      "description": "Summarize local starts by hour and reservation linkage. Local hour is based on initiation time and includes failures.",
+      "check": "sum:sessions",
+      "reference": "SELECT COUNT(*) FROM charging_sessions",
+      "tables": [
+        "charging_sessions"
+      ],
+      "columns": [
+        "local_hour",
+        "admission",
+        "sessions"
+      ],
+      "row_count": 36,
+      "sample": [
+        [
+          "5",
+          "booked",
+          "68"
+        ],
+        [
+          "5",
+          "walk_in",
+          "172"
+        ],
+        [
+          "6",
+          "booked",
+          "1019"
+        ]
+      ],
+      "output_sha256": "a06e6cf25c3f6c38c74a082522873f96dc350b343af12659ca9e66a219326adf",
+      "sql_sha256": "9667eeae9ee9f7b82d901ff64a41c65c033e76b4fe1fd5b62775d8d890ad26f5",
+      "execution_seconds": 0.180044,
+      "validation": {
+        "method": "sum:sessions",
+        "expected": "100000",
+        "observed": "100000"
+      }
+    },
+    {
+      "id": "VG07-20",
+      "category": "Charging",
+      "title": "Busiest stations within each region",
+      "description": "Rank stations by initiated sessions, including possible tied ranks. Show up to five distinct ranks per region.",
+      "check": "bounds",
+      "reference": "SELECT COUNT(*) FROM charging_sessions",
+      "tables": [
+        "charging_ports",
+        "charging_sessions",
+        "stations"
+      ],
+      "columns": [
+        "region_id",
+        "station_code",
+        "sessions",
+        "demand_rank"
+      ],
+      "row_count": 25,
+      "sample": [
+        [
+          "1",
+          "SIM_S079",
+          "1058",
+          "1"
+        ],
+        [
+          "1",
+          "SIM_S075",
+          "1012",
+          "2"
+        ],
+        [
+          "1",
+          "SIM_S071",
+          "1001",
+          "3"
+        ]
+      ],
+      "output_sha256": "adc9a6344cc31bed51328ac51c823bdf3ebcf963a14fdda42699e113f35b9f72",
+      "sql_sha256": "a5a192b1d0aeee51d2eabfba72bc708d44df33c34bade8f6437de65f9564cd4d",
+      "execution_seconds": 0.207858,
+      "validation": {
+        "method": "independent grouped source totals and Python threshold/rank",
+        "expected": 25,
+        "observed": 25
+      }
+    },
+    {
+      "id": "VG07-21",
+      "category": "Energy",
+      "title": "Billed energy by region and calendar month",
+      "description": "Measure billed energy for a July local initiation cohort and show a cross-region result suitable for range-index benchmarking.",
+      "check": "sum:billed_kwh",
+      "reference": "SELECT SUM(billed_kwh) FROM session_charges WHERE session_id IN (SELECT session_id FROM charging_sessions WHERE initiated_at >= '2025-06-30 16:00:00' AND initiated_at < '2025-07-31 16:00:00')",
+      "tables": [
+        "charging_ports",
+        "charging_sessions",
+        "regions",
+        "session_charges",
+        "stations"
+      ],
+      "columns": [
+        "region_code",
+        "issued_charges",
+        "billed_kwh"
+      ],
+      "row_count": 5,
+      "sample": [
+        [
+          "BEI",
+          "1830",
+          "35089.615"
+        ],
+        [
+          "HAN",
+          "1027",
+          "19254.460"
+        ],
+        [
+          "NAN",
+          "1173",
+          "22473.939"
+        ]
+      ],
+      "output_sha256": "75a287100eaa76d86ade34dd8b9af95c526e9300a25ef4193022e204f854a76e",
+      "sql_sha256": "b38191a3b80bec555e149a2fcd256c55838a842a81a16d49acd80ff8a66598e7",
+      "execution_seconds": 0.434849,
+      "validation": {
+        "method": "sum:billed_kwh",
+        "expected": "155106.954",
+        "observed": "155106.954"
+      }
+    },
+    {
+      "id": "VG07-22",
+      "category": "Energy",
+      "title": "Session meter evidence for a daily cohort",
+      "description": "Summarize meter volume and precision by segment for a fixed local date. This avoids subtracting cumulative readings across meter resets.",
+      "check": "sum:readings",
+      "reference": "SELECT COUNT(*) FROM session_energy_records WHERE session_id IN(SELECT session_id FROM charging_sessions WHERE initiated_at >= '2025-06-14 16:00:00' AND initiated_at < '2025-06-15 16:00:00')",
+      "tables": [
+        "charging_sessions",
+        "session_energy_records"
+      ],
+      "columns": [
+        "session_id",
+        "segment_no",
+        "readings",
+        "first_kwh",
+        "final_kwh"
+      ],
+      "row_count": 270,
+      "sample": [
+        [
+          "750",
+          "1",
+          "4",
+          "9564.000",
+          "9566.735"
+        ],
+        [
+          "1167",
+          "1",
+          "3",
+          "12926.000",
+          "12938.283"
+        ],
+        [
+          "1252",
+          "1",
+          "3",
+          "12352.000",
+          "12356.070"
+        ]
+      ],
+      "output_sha256": "0fc03b27692e9d2efb56ed3fa2a807158c3314d31f36a0f91e6ff3b8649cb483",
+      "sql_sha256": "9a1f55e1679bd54cb03e84e9a2a00d4c4ad46c344703e6df3a21bc0d0108523a",
+      "execution_seconds": 0.198597,
+      "validation": {
+        "method": "sum:readings",
+        "expected": "1058",
+        "observed": "1058"
+      }
+    },
+    {
+      "id": "VG07-23",
+      "category": "Energy",
+      "title": "Gross annual charging utilization",
+      "description": "Compare occupied hours with all provisioned port-hours in the fixed synthetic year. The denominator does not subtract downtime. Clip occupancy to the year.",
+      "check": "sum:port_count",
+      "reference": "SELECT COUNT(*) FROM charging_ports",
+      "tables": [
+        "charging_ports",
+        "charging_sessions",
+        "stations"
+      ],
+      "columns": [
+        "region_id",
+        "port_count",
+        "occupied_hours",
+        "utilization_pct"
+      ],
+      "row_count": 5,
+      "sample": [
+        [
+          "1",
+          "268",
+          "19105.97",
+          "0.814"
+        ],
+        [
+          "2",
+          "232",
+          "15288.27",
+          "0.752"
+        ],
+        [
+          "3",
+          "200",
+          "13636.53",
+          "0.778"
+        ]
+      ],
+      "output_sha256": "506ed068cc767a4e327e80171713d0a749a45f040fafcd087daefa3042b3bffe",
+      "sql_sha256": "8e465e20464e71e748d2ca5661fddf16395025d09138b72f7d29661974077a31",
+      "execution_seconds": 0.417356,
+      "validation": {
+        "method": "sum:port_count",
+        "expected": "1000",
+        "observed": "1000"
+      }
+    },
+    {
+      "id": "VG07-24",
+      "category": "Energy",
+      "title": "Latest assessment disposition",
+      "description": "Use row numbers to separate current assessment state from superseded revisions. Sum accepted energy only on latest accepted evidence.",
+      "check": "sum:sessions",
+      "reference": "SELECT COUNT(DISTINCT session_id) FROM session_energy_assessments",
+      "tables": [
+        "session_energy_assessments"
+      ],
+      "columns": [
+        "validation_state",
+        "sessions",
+        "accepted_kwh"
+      ],
+      "row_count": 2,
+      "sample": [
+        [
+          "accepted",
+          "96077",
+          "1826776.039"
+        ],
+        [
+          "under_review",
+          "1951",
+          "0.000"
+        ]
+      ],
+      "output_sha256": "674be84f10f2137393c8b8e3f6c3e0d7a9a566127baefaa18fb93f07d6813fe2",
+      "sql_sha256": "89583cfefa811d05106e5b90619c0cb9ee4fb962dfc9b06e6a529c06549e521a",
+      "execution_seconds": 1.047223,
+      "validation": {
+        "method": "sum:sessions",
+        "expected": "98028",
+        "observed": "98028"
+      }
+    },
+    {
+      "id": "VG07-25",
+      "category": "Energy",
+      "title": "Meter anomaly workload",
+      "description": "Group review type, materiality and disposition, separating expected synthetic anomalies from measured energy.",
+      "check": "sum:anomalies",
+      "reference": "SELECT COUNT(*) FROM metering_anomalies",
+      "tables": [
+        "metering_anomalies"
+      ],
+      "columns": [
+        "kind",
+        "material",
+        "disposition",
+        "anomalies"
+      ],
+      "row_count": 4,
+      "sample": [
+        [
+          "duplicate_conflict",
+          "1",
+          "reconciled",
+          "985"
+        ],
+        [
+          "late_reading",
+          "1",
+          "reconciled",
+          "983"
+        ],
+        [
+          "missing_interior",
+          "1",
+          "open",
+          "973"
+        ]
+      ],
+      "output_sha256": "f557fd063a4815b8b2677271b624c0ac4ccdd20577bf257be5f28057645373c4",
+      "sql_sha256": "72880e72b7ecca8683bf73cf36d017871947bbd9076e746df73edc95488ce478",
+      "execution_seconds": 0.095274,
+      "validation": {
+        "method": "sum:anomalies",
+        "expected": "3919",
+        "observed": "3919"
+      }
+    },
+    {
+      "id": "VG07-26",
+      "category": "Finance",
+      "title": "Issued revenue by region and tariff family",
+      "description": "Sum issued CNY and kWh by region and tariff connector for the first local quarter. Receipt timing is handled separately.",
+      "check": "sum:issued_cny",
+      "reference": "SELECT SUM(amount_cny) FROM session_charges WHERE issued_at >= '2024-12-31 16:00:00' AND issued_at < '2025-03-31 16:00:00'",
+      "tables": [
+        "charging_ports",
+        "charging_sessions",
+        "regions",
+        "session_charges",
+        "stations",
+        "tariff_versions",
+        "tariffs"
+      ],
+      "columns": [
+        "region_code",
+        "connector_type_id",
+        "charges",
+        "billed_kwh",
+        "issued_cny"
+      ],
+      "row_count": 15,
+      "sample": [
+        [
+          "BEI",
+          "1",
+          "1794",
+          "8396.273",
+          "5206.03"
+        ],
+        [
+          "BEI",
+          "2",
+          "1699",
+          "45318.256",
+          "40334.05"
+        ],
+        [
+          "BEI",
+          "3",
+          "1937",
+          "50266.956",
+          "58310.43"
+        ]
+      ],
+      "output_sha256": "177e3ef370255b5cc8945cdc48284e4e791f9508dbfc27b574feb880da712889",
+      "sql_sha256": "4d70ab8a4331527c4e4434b4ef72463a5fcbad767c4b550fe7846e1bb4d5001f",
+      "execution_seconds": 0.3774,
+      "validation": {
+        "method": "sum:issued_cny",
+        "expected": "442925.79",
+        "observed": "442925.79"
+      }
+    },
+    {
+      "id": "VG07-27",
+      "category": "Finance",
+      "title": "Capture attempts and posted amounts",
+      "description": "Compare received payment outcomes by method. Use a separate succeeded-only cash field to avoid interpreting attempted amounts as cash.",
+      "check": "sum:captured_cny",
+      "reference": "SELECT SUM(requested_amount) FROM payments WHERE payment_state='succeeded'",
+      "tables": [
+        "payment_methods",
+        "payments"
+      ],
+      "columns": [
+        "method_code",
+        "payment_state",
+        "attempts",
+        "attempted_cny",
+        "captured_cny"
+      ],
+      "row_count": 9,
+      "sample": [
+        [
+          "INVOICE",
+          "failed",
+          "776",
+          "15340.52",
+          "0.00"
+        ],
+        [
+          "INVOICE",
+          "reconciliation_required",
+          "161",
+          "3411.79",
+          "0.00"
+        ],
+        [
+          "INVOICE",
+          "succeeded",
+          "6218",
+          "128435.37",
+          "128435.37"
+        ]
+      ],
+      "output_sha256": "bc058c8b5a0adce4ee174b8fe2215427b77d38c43748200bc54ee1011fc32515",
+      "sql_sha256": "eccbe3ab32723de8c80199bc2db1aa233c6d7647d0bc6721ca8f7d5cf675d959",
+      "execution_seconds": 0.729217,
+      "validation": {
+        "method": "sum:captured_cny",
+        "expected": "1826849.36",
+        "observed": "1826849.36"
+      }
+    },
+    {
+      "id": "VG07-28",
+      "category": "Finance",
+      "title": "Regional payment and refund reconciliation",
+      "description": "Pre-aggregate successful refunds by payment to avoid multiplying captures, then report receipts, refunds and net cash for Q3 captures.",
+      "check": "sum:net_cny",
+      "reference": "SELECT SUM(requested_amount)-COALESCE((SELECT SUM(amount_cny) FROM refunds WHERE refund_state='succeeded' AND payment_id IN(SELECT payment_id FROM payments WHERE payment_state='succeeded' AND resolved_at >= '2025-06-30 16:00:00' AND resolved_at < '2025-09-30 16:00:00')),0) FROM payments WHERE payment_state='succeeded' AND resolved_at >= '2025-06-30 16:00:00' AND resolved_at < '2025-09-30 16:00:00'",
+      "tables": [
+        "charging_ports",
+        "charging_sessions",
+        "payments",
+        "refunds",
+        "regions",
+        "stations"
+      ],
+      "columns": [
+        "region_code",
+        "captures",
+        "captured_cny",
+        "refunded_cny",
+        "net_cny"
+      ],
+      "row_count": 5,
+      "sample": [
+        [
+          "BEI",
+          "5194",
+          "112564.49",
+          "1082.39",
+          "111482.10"
+        ],
+        [
+          "HAN",
+          "2905",
+          "62912.52",
+          "508.89",
+          "62403.63"
+        ],
+        [
+          "NAN",
+          "3402",
+          "72101.93",
+          "683.70",
+          "71418.23"
+        ]
+      ],
+      "output_sha256": "962021eee00116797ecc124d4c3d1dd6c300dcf97ea6bffce15ab3563f0f4f8c",
+      "sql_sha256": "0c514189f9c5e86421bdf9a5f30111f32e03532ec3e4ea8d7a29256faaf14e9a",
+      "execution_seconds": 0.302142,
+      "validation": {
+        "method": "sum:net_cny",
+        "expected": "487494.73",
+        "observed": "487494.73"
+      }
+    },
+    {
+      "id": "VG07-29",
+      "category": "Finance",
+      "title": "Uncaptured issued charges by month",
+      "description": "Use an anti-existence check to quantify issued obligations without successful capture. This combines unpaid and unresolved cases without assuming collection.",
+      "check": "sum:uncaptured_cny",
+      "reference": "SELECT (SELECT SUM(amount_cny) FROM session_charges)-(SELECT SUM(requested_amount) FROM payments WHERE payment_state='succeeded')",
+      "tables": [
+        "payments",
+        "session_charges"
+      ],
+      "columns": [
+        "local_month",
+        "uncaptured_charges",
+        "uncaptured_cny"
+      ],
+      "row_count": 12,
+      "sample": [
+        [
+          "2025-01",
+          "473",
+          "8523.56"
+        ],
+        [
+          "2025-02",
+          "413",
+          "7805.77"
+        ],
+        [
+          "2025-03",
+          "439",
+          "7815.70"
+        ]
+      ],
+      "output_sha256": "8b4ca509e8f746f19918c98cc33f6cbdd135f5e7ff89ba2d1b3e44853e748d39",
+      "sql_sha256": "96f24d416e38551b898f1e814fbf65b8a8990f2fb2d67445332a88ce05082d2f",
+      "execution_seconds": 0.557557,
+      "validation": {
+        "method": "sum:uncaptured_cny",
+        "expected": "110382.06",
+        "observed": "110382.06"
+      }
+    },
+    {
+      "id": "VG07-30",
+      "category": "Finance",
+      "title": "Monthly cash and running net receipts",
+      "description": "Combine cash settlements and refunds with UNION ALL. Apply a running total across actual local resolution months.",
+      "check": "last:running_net_cny",
+      "reference": "SELECT (SELECT SUM(requested_amount) FROM payments WHERE payment_state='succeeded')-(SELECT SUM(amount_cny) FROM refunds WHERE refund_state='succeeded')",
+      "tables": [
+        "payments",
+        "refunds"
+      ],
+      "columns": [
+        "local_month",
+        "net_cny",
+        "running_net_cny"
+      ],
+      "row_count": 13,
+      "sample": [
+        [
+          "2025-01",
+          "138031.74",
+          "138031.74"
+        ],
+        [
+          "2025-02",
+          "130570.68",
+          "268602.42"
+        ],
+        [
+          "2025-03",
+          "142194.69",
+          "410797.11"
+        ]
+      ],
+      "output_sha256": "1e0e79e21eb1c7b66c27e685a2684522ccaf5aa8c5ba0ee92e5daab82cd8c7c9",
+      "sql_sha256": "a2b8429138920fdde20173baa2b2de8f74f16c85231e3eef2c99baa38e7273ce",
+      "execution_seconds": 0.3271,
+      "validation": {
+        "method": "last:running_net_cny",
+        "expected": "1805320.14",
+        "observed": "1805320.14"
+      }
+    },
+    {
+      "id": "VG07-31",
+      "category": "Service",
+      "title": "Fault severity and clearing time",
+      "description": "Report by regional severity and distinguish complete clearance durations from unresolved fault counts.",
+      "check": "sum:faults",
+      "reference": "SELECT COUNT(*) FROM fault_events",
+      "tables": [
+        "charging_ports",
+        "fault_events",
+        "stations"
+      ],
+      "columns": [
+        "region_id",
+        "detected_class",
+        "faults",
+        "unresolved",
+        "mean_clear_minutes"
+      ],
+      "row_count": 10,
+      "sample": [
+        [
+          "1",
+          "blocking",
+          "450",
+          "0",
+          "30.06"
+        ],
+        [
+          "1",
+          "critical",
+          "781",
+          "0",
+          "12.00"
+        ],
+        [
+          "2",
+          "blocking",
+          "383",
+          "0",
+          "30.06"
+        ]
+      ],
+      "output_sha256": "1579cdca817228409c096ebf1d7130b22bd59b8af818256e57fc16e475802e2b",
+      "sql_sha256": "a7b0f20f0e00bec42c43fc1d50c2a4c75c77a2049849e5b334fa93fc35eeb8e5",
+      "execution_seconds": 0.100847,
+      "validation": {
+        "method": "sum:faults",
+        "expected": "4541",
+        "observed": "4541"
+      }
+    },
+    {
+      "id": "VG07-32",
+      "category": "Service",
+      "title": "Technician maintenance workload",
+      "description": "Show assigned and completed workload by technician home region. A left join retains every technician.",
+      "check": "sum:tasks",
+      "reference": "SELECT COUNT(technician_id) FROM maintenance_tasks",
+      "tables": [
+        "maintenance_tasks",
+        "technicians"
+      ],
+      "columns": [
+        "home_region_id",
+        "technician_code",
+        "tasks",
+        "completed",
+        "work_seconds"
+      ],
+      "row_count": 100,
+      "sample": [
+        [
+          "1",
+          "SIM_T001",
+          "50",
+          "49",
+          "67020"
+        ],
+        [
+          "1",
+          "SIM_T002",
+          "50",
+          "49",
+          "67620"
+        ],
+        [
+          "1",
+          "SIM_T003",
+          "50",
+          "48",
+          "66660"
+        ]
+      ],
+      "output_sha256": "f6b86a9206b0764e1264750fbfca9a09246dbd5bda85025b37be3e89bde72d3b",
+      "sql_sha256": "098a30d0ec033c099eb9a9a5c43371e1f7d7b576bdd18cc0fd8955d72c60a3bd",
+      "execution_seconds": 0.123079,
+      "validation": {
+        "method": "sum:tasks",
+        "expected": "5000",
+        "observed": "5000"
+      }
+    },
+    {
+      "id": "VG07-33",
+      "category": "Service",
+      "title": "Maintenance schedule adherence",
+      "description": "Compare task outcomes and average start slippage for preventive and corrective work.",
+      "check": "sum:tasks",
+      "reference": "SELECT COUNT(*) FROM maintenance_tasks",
+      "tables": [
+        "maintenance_tasks"
+      ],
+      "columns": [
+        "task_kind",
+        "task_state",
+        "tasks",
+        "mean_start_delay_minutes"
+      ],
+      "row_count": 3,
+      "sample": [
+        [
+          "corrective",
+          "completed",
+          "1666",
+          "2.00"
+        ],
+        [
+          "preventive",
+          "canceled",
+          "115",
+          "NULL"
+        ],
+        [
+          "preventive",
+          "completed",
+          "3219",
+          "2.00"
+        ]
+      ],
+      "output_sha256": "775a436df1bd96f7104089f5b34734ee42f4d43a68e6885ae9e457cef381264d",
+      "sql_sha256": "5b225707353cc1b2f9bc383a335fcd765ca4f36816b64e1774460907b1eb69e1",
+      "execution_seconds": 0.068448,
+      "validation": {
+        "method": "sum:tasks",
+        "expected": "5000",
+        "observed": "5000"
+      }
+    },
+    {
+      "id": "VG07-34",
+      "category": "Service",
+      "title": "June fault-to-maintenance response",
+      "description": "Report June detected faults by region and severity with linked task counts. Pre-aggregate the task link if a fault has multiple tasks.",
+      "check": "sum:faults",
+      "reference": "SELECT COUNT(*) FROM fault_events WHERE detected_at >= '2025-05-31 16:00:00' AND detected_at < '2025-06-30 16:00:00'",
+      "tables": [
+        "charging_ports",
+        "fault_events",
+        "maintenance_tasks",
+        "stations"
+      ],
+      "columns": [
+        "region_id",
+        "detected_class",
+        "faults",
+        "linked_tasks",
+        "mean_response_minutes"
+      ],
+      "row_count": 10,
+      "sample": [
+        [
+          "1",
+          "blocking",
+          "36",
+          "36",
+          "2.00"
+        ],
+        [
+          "1",
+          "critical",
+          "63",
+          "0",
+          "NULL"
+        ],
+        [
+          "2",
+          "blocking",
+          "29",
+          "29",
+          "2.00"
+        ]
+      ],
+      "output_sha256": "26835cf177ee89419b2c63f6d622603420141e84419a8b69a6cb5286f5ce7a9f",
+      "sql_sha256": "462794714c01209b2fe45bf4e63672716af537fc6e2613b0c01fa9a50b1d0307",
+      "execution_seconds": 0.081836,
+      "validation": {
+        "method": "sum:faults",
+        "expected": "390",
+        "observed": "390"
+      }
+    },
+    {
+      "id": "VG07-35",
+      "category": "Service",
+      "title": "Stations with recurring critical faults",
+      "description": "List stations with five or more critical faults, using HAVING after grouping.",
+      "check": "bounds",
+      "reference": "SELECT COUNT(*) FROM fault_events WHERE detected_class='critical'",
+      "tables": [
+        "charging_ports",
+        "fault_events",
+        "stations"
+      ],
+      "columns": [
+        "station_code",
+        "critical_faults"
+      ],
+      "row_count": 229,
+      "sample": [
+        [
+          "SIM_S143",
+          "39"
+        ],
+        [
+          "SIM_S207",
+          "37"
+        ],
+        [
+          "SIM_S071",
+          "34"
+        ]
+      ],
+      "output_sha256": "360965d4edd83379d8c63bb26df4498ea87ab2f713d12bf44f37347e6e10c2cd",
+      "sql_sha256": "9320339ca867558763ef8ea29588a2910cb1f176d885ac740a2f320cdf5c5260",
+      "execution_seconds": 0.087831,
+      "validation": {
+        "method": "independent grouped source totals and Python threshold/rank",
+        "expected": 229,
+        "observed": 229
+      }
+    },
+    {
+      "id": "VG07-36",
+      "category": "Operations",
+      "title": "Month-over-month session change",
+      "description": "Aggregate local monthly initiations, then use LAG for prior volumes and percentage change.",
+      "check": "sum:sessions",
+      "reference": "SELECT COUNT(*) FROM charging_sessions",
+      "tables": [
+        "charging_sessions"
+      ],
+      "columns": [
+        "local_month",
+        "sessions",
+        "previous_sessions",
+        "change_count",
+        "change_pct"
+      ],
+      "row_count": 12,
+      "sample": [
+        [
+          "2025-01",
+          "8384",
+          "NULL",
+          "NULL",
+          "NULL"
+        ],
+        [
+          "2025-02",
+          "7768",
+          "8384",
+          "-616",
+          "-7.35"
+        ],
+        [
+          "2025-03",
+          "8528",
+          "7768",
+          "760",
+          "9.78"
+        ]
+      ],
+      "output_sha256": "86ef45d16fa1b4d2e68c35cdb3022a7d8bf6a4d29cee33d7b83965a2d0a9e8ea",
+      "sql_sha256": "2f8360b823415703449b5974cef3a8fe68347a15960c56760d7dab82ef1b5e87",
+      "execution_seconds": 0.200125,
+      "validation": {
+        "method": "sum:sessions",
+        "expected": "100000",
+        "observed": "100000"
+      }
+    },
+    {
+      "id": "VG07-37",
+      "category": "Operations",
+      "title": "Charging-to-cash outcome funnel",
+      "description": "Build distinct session sets per stage and report pipeline counts from initiations through successful capture.",
+      "check": "metric:succeeded",
+      "reference": "SELECT COUNT(DISTINCT charge_session_id) FROM payments WHERE payment_state='succeeded'",
+      "tables": [
+        "charging_sessions",
+        "payments",
+        "session_charges"
+      ],
+      "columns": [
+        "initiated",
+        "started",
+        "charged",
+        "succeeded"
+      ],
+      "row_count": 1,
+      "sample": [
+        [
+          "100000",
+          "98028",
+          "95106",
+          "89669"
+        ]
+      ],
+      "output_sha256": "88080bcda6fb2fcf13a196ee0278eceae3cb58afd7049461cdfac506625101bd",
+      "sql_sha256": "b86f72c6aecd76df4f13be34e7fa10a6c3e3d47741309ffcbf6659a01d28af50",
+      "execution_seconds": 0.825084,
+      "validation": {
+        "method": "metric:succeeded",
+        "expected": "89669",
+        "observed": "89669"
+      }
+    },
+    {
+      "id": "VG07-38",
+      "category": "Operations",
+      "title": "Receipt correlation by event category",
+      "description": "Cross-check namespaced receipts against historical audit records and categorize each matching outcome.",
+      "check": "sum:audit_events",
+      "reference": "SELECT COUNT(*) FROM audit_logs",
+      "tables": [
+        "audit_logs",
+        "operation_requests"
+      ],
+      "columns": [
+        "target_type",
+        "audit_events",
+        "linked_receipts"
+      ],
+      "row_count": 13,
+      "sample": [
+        [
+          "ASSESSMENT",
+          "99011",
+          "99011"
+        ],
+        [
+          "CHARGE",
+          "95106",
+          "95106"
+        ],
+        [
+          "FAULT",
+          "9082",
+          "9082"
+        ]
+      ],
+      "output_sha256": "e776f60fbb476859dee31d2e3171bc5359c66a0894f1275dbb5a485351bc6508",
+      "sql_sha256": "16bf5d4cf6656c7d837167cf997e32dee54e862f7aecddfbfd8dabcd235cf9cc",
+      "execution_seconds": 8.370444,
+      "validation": {
+        "method": "sum:audit_events",
+        "expected": "901565",
+        "observed": "901565"
+      }
+    },
+    {
+      "id": "VG07-39",
+      "category": "Operations",
+      "title": "Stations above regional mean volume",
+      "description": "Use a correlated subquery over station aggregates to compare sites with their own regional mean demand.",
+      "check": "bounds",
+      "reference": "SELECT COUNT(*) FROM charging_sessions",
+      "tables": [
+        "charging_ports",
+        "charging_sessions",
+        "stations"
+      ],
+      "columns": [
+        "region_id",
+        "station_code",
+        "sessions"
+      ],
+      "row_count": 119,
+      "sample": [
+        [
+          "1",
+          "SIM_S079",
+          "1058"
+        ],
+        [
+          "1",
+          "SIM_S075",
+          "1012"
+        ],
+        [
+          "1",
+          "SIM_S071",
+          "1001"
+        ]
+      ],
+      "output_sha256": "207aefddfbc131a827d83d3f277de0d2dc170d643dd667341c3efe8b746e435f",
+      "sql_sha256": "f0a203ac857932e1f712bd7bfab3bd436fb9f2e37b5e4111db3480382576bb5d",
+      "execution_seconds": 0.202851,
+      "validation": {
+        "method": "independent grouped source totals and Python threshold/rank",
+        "expected": 119,
+        "observed": 119
+      }
+    },
+    {
+      "id": "VG07-40",
+      "category": "Operations",
+      "title": "Settlement backlog and synthetic anomalies",
+      "description": "Summarize latest open assessments by age from a fixed UTC cutoff date and identify those with material anomaly evidence.",
+      "check": "sum:open_sessions",
+      "reference": "SELECT COUNT(DISTINCT a.session_id) FROM session_energy_assessments a WHERE a.validation_state='under_review' AND NOT EXISTS(SELECT 1 FROM session_energy_assessments b WHERE b.session_id=a.session_id AND b.revision>a.revision)",
+      "tables": [
+        "charging_sessions",
+        "metering_anomalies",
+        "session_energy_assessments"
+      ],
+      "columns": [
+        "age_cohort",
+        "open_sessions",
+        "material_anomaly"
+      ],
+      "row_count": 2,
+      "sample": [
+        [
+          "December cohort",
+          "170",
+          "170"
+        ],
+        [
+          "Earlier cohort",
+          "1781",
+          "1781"
+        ]
+      ],
+      "output_sha256": "9b334c0cd511e3a7211d866fdd387e1cfca0a8812ee99b06d94e0011719710ec",
+      "sql_sha256": "8b9d08c06fef13081042d9c57a4edb1863e58821d343799a006e3bd4794e1be1",
+      "execution_seconds": 0.585029,
+      "validation": {
+        "method": "sum:open_sessions",
+        "expected": "1951",
+        "observed": "1951"
+      }
+    }
+  ],
+  "generated_utc": "2026-12-09T18:04:58.560982+00:00",
+  "retained_counts": {
+    "regions": 5,
+    "operators": 1,
+    "connector_types": 3,
+    "users": 5000,
+    "vehicle_models": 30,
+    "payment_methods": 3,
+    "audit_logs": 901565,
+    "operation_requests": 901565,
+    "stations": 300,
+    "vehicle_model_connectors": 45,
+    "vehicles": 2000,
+    "tariffs": 3,
+    "technicians": 100,
+    "charging_ports": 1000,
+    "station_status_history": 450,
+    "vehicle_ownerships": 2200,
+    "tariff_versions": 12,
+    "port_status_history": 1600,
+    "reservations": 40124,
+    "fault_events": 4541,
+    "maintenance_tasks": 5000,
+    "fault_blocks": 4541,
+    "charging_sessions": 100000,
+    "meter_segments": 99006,
+    "session_energy_assessments": 99011,
+    "session_energy_records": 384515,
+    "session_charges": 95106,
+    "metering_anomalies": 3919,
+    "assessment_readings": 384515,
+    "payments": 102839,
+    "assessment_anomalies": 3919,
+    "refunds": 2418
+  }
+}

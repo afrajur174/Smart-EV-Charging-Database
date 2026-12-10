@@ -1,0 +1,234 @@
+{
+  "status": "PASS",
+  "method": "Table-level InnoDB INDEX_LENGTH after ANALYZE TABLE in a separate diagnostic run",
+  "note": "Allocated length estimate. Statistics refreshed outside all read-timing runs.",
+  "candidates": {
+    "I01": {
+      "table": "charging_sessions",
+      "index": "ix_vg09_sessions_initiated",
+      "columns": [
+        "initiated_at"
+      ],
+      "before": {
+        "data_length_bytes": 7880704,
+        "secondary_index_length_bytes": 7946240
+      },
+      "during": {
+        "data_length_bytes": 7880704,
+        "secondary_index_length_bytes": 9535488
+      },
+      "after": {
+        "data_length_bytes": 7880704,
+        "secondary_index_length_bytes": 7946240
+      },
+      "secondary_index_delta_bytes": 1589248,
+      "analyze_messages": [
+        [
+          "voltgrid-bench50k.charging_sessions\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.charging_sessions\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.charging_sessions\tanalyze\tstatus\tOK"
+        ]
+      ]
+    },
+    "I02": {
+      "table": "charging_sessions",
+      "index": "ix_vg09_sessions_port_initiated",
+      "columns": [
+        "port_id",
+        "initiated_at"
+      ],
+      "before": {
+        "data_length_bytes": 7880704,
+        "secondary_index_length_bytes": 7946240
+      },
+      "during": {
+        "data_length_bytes": 7880704,
+        "secondary_index_length_bytes": 9535488
+      },
+      "after": {
+        "data_length_bytes": 7880704,
+        "secondary_index_length_bytes": 7946240
+      },
+      "secondary_index_delta_bytes": 1589248,
+      "analyze_messages": [
+        [
+          "voltgrid-bench50k.charging_sessions\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.charging_sessions\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.charging_sessions\tanalyze\tstatus\tOK"
+        ]
+      ]
+    },
+    "I03": {
+      "table": "charging_sessions",
+      "index": "ix_vg09_sessions_initiated_port",
+      "columns": [
+        "initiated_at",
+        "port_id"
+      ],
+      "before": {
+        "data_length_bytes": 7880704,
+        "secondary_index_length_bytes": 7946240
+      },
+      "during": {
+        "data_length_bytes": 7880704,
+        "secondary_index_length_bytes": 9535488
+      },
+      "after": {
+        "data_length_bytes": 7880704,
+        "secondary_index_length_bytes": 7946240
+      },
+      "secondary_index_delta_bytes": 1589248,
+      "analyze_messages": [
+        [
+          "voltgrid-bench50k.charging_sessions\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.charging_sessions\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.charging_sessions\tanalyze\tstatus\tOK"
+        ]
+      ]
+    },
+    "I04": {
+      "table": "reservations",
+      "index": "ix_vg09_booking_port_date_state",
+      "columns": [
+        "port_id",
+        "booked_from",
+        "booking_state"
+      ],
+      "before": {
+        "data_length_bytes": 2637824,
+        "secondary_index_length_bytes": 1081344
+      },
+      "during": {
+        "data_length_bytes": 2637824,
+        "secondary_index_length_bytes": 2670592
+      },
+      "after": {
+        "data_length_bytes": 2637824,
+        "secondary_index_length_bytes": 1081344
+      },
+      "secondary_index_delta_bytes": 1589248,
+      "analyze_messages": [
+        [
+          "voltgrid-bench50k.reservations\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.reservations\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.reservations\tanalyze\tstatus\tOK"
+        ]
+      ]
+    },
+    "I05": {
+      "table": "session_charges",
+      "index": "ix_vg09_charge_issued_cover",
+      "columns": [
+        "issued_at",
+        "amount_cny",
+        "billed_kwh"
+      ],
+      "before": {
+        "data_length_bytes": 3686400,
+        "secondary_index_length_bytes": 1589248
+      },
+      "during": {
+        "data_length_bytes": 3686400,
+        "secondary_index_length_bytes": 4227072
+      },
+      "after": {
+        "data_length_bytes": 3686400,
+        "secondary_index_length_bytes": 1589248
+      },
+      "secondary_index_delta_bytes": 2637824,
+      "analyze_messages": [
+        [
+          "voltgrid-bench50k.session_charges\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.session_charges\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.session_charges\tanalyze\tstatus\tOK"
+        ]
+      ]
+    },
+    "I06": {
+      "table": "payments",
+      "index": "ix_vg09_payment_state_date_cover",
+      "columns": [
+        "payment_state",
+        "resolved_at",
+        "charge_session_id",
+        "requested_amount"
+      ],
+      "before": {
+        "data_length_bytes": 5783552,
+        "secondary_index_length_bytes": 6864896
+      },
+      "during": {
+        "data_length_bytes": 5783552,
+        "secondary_index_length_bytes": 10551296
+      },
+      "after": {
+        "data_length_bytes": 5783552,
+        "secondary_index_length_bytes": 6864896
+      },
+      "secondary_index_delta_bytes": 3686400,
+      "analyze_messages": [
+        [
+          "voltgrid-bench50k.payments\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.payments\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.payments\tanalyze\tstatus\tOK"
+        ]
+      ]
+    },
+    "I07": {
+      "table": "fault_events",
+      "index": "ix_vg09_fault_detected",
+      "columns": [
+        "detected_at"
+      ],
+      "before": {
+        "data_length_bytes": 376832,
+        "secondary_index_length_bytes": 163840
+      },
+      "during": {
+        "data_length_bytes": 376832,
+        "secondary_index_length_bytes": 262144
+      },
+      "after": {
+        "data_length_bytes": 376832,
+        "secondary_index_length_bytes": 163840
+      },
+      "secondary_index_delta_bytes": 98304,
+      "analyze_messages": [
+        [
+          "voltgrid-bench50k.fault_events\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.fault_events\tanalyze\tstatus\tOK"
+        ],
+        [
+          "voltgrid-bench50k.fault_events\tanalyze\tstatus\tOK"
+        ]
+      ]
+    }
+  },
+  "final_index_count": 77
+}

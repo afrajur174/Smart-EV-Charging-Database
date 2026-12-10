@@ -1,0 +1,295 @@
+{
+  "schema": "voltgrid-bench10k",
+  "checks": {
+    "fk_stations_region_id": 0,
+    "fk_stations_operator_id": 0,
+    "fk_vehicle_model_connectors_model_id": 0,
+    "fk_vehicle_model_connectors_connector_type_id": 0,
+    "fk_vehicles_model_id": 0,
+    "fk_tariffs_operator_id": 0,
+    "fk_tariffs_connector_type_id": 0,
+    "fk_technicians_home_region_id": 0,
+    "fk_charging_ports_station_id": 0,
+    "fk_charging_ports_connector_type_id": 0,
+    "fk_station_status_history_station_id": 0,
+    "fk_vehicle_ownerships_vehicle_id": 0,
+    "fk_vehicle_ownerships_user_id": 0,
+    "fk_tariff_versions_tariff_id": 0,
+    "fk_port_status_history_port_id": 0,
+    "fk_reservations_port_id": 0,
+    "fk_reservations_ownership_id": 0,
+    "fk_fault_events_station_id": 0,
+    "fk_fault_events_port_id": 0,
+    "fk_maintenance_tasks_station_id": 0,
+    "fk_maintenance_tasks_port_id": 0,
+    "fk_maintenance_tasks_technician_id": 0,
+    "fk_maintenance_tasks_fault_id": 0,
+    "fk_fault_blocks_fault_id": 0,
+    "fk_charging_sessions_port_id": 0,
+    "fk_charging_sessions_ownership_id": 0,
+    "fk_charging_sessions_reservation_id": 0,
+    "fk_charging_sessions_tariff_version_id": 0,
+    "fk_charging_sessions_primary_fault_id": 0,
+    "fk_meter_segments_session_id": 0,
+    "fk_session_energy_assessments_session_id": 0,
+    "fk_session_energy_records_session_id": 0,
+    "fk_session_energy_records_session_id_segment_no": 0,
+    "fk_session_charges_session_id_assessment_revision": 0,
+    "fk_metering_anomalies_session_id": 0,
+    "fk_metering_anomalies_session_id_reading_no": 0,
+    "fk_assessment_readings_session_id_revision": 0,
+    "fk_assessment_readings_session_id_reading_no": 0,
+    "fk_payments_charge_session_id": 0,
+    "fk_payments_method_id": 0,
+    "fk_assessment_anomalies_session_id_revision": 0,
+    "fk_assessment_anomalies_session_id_anomaly_no": 0,
+    "fk_refunds_payment_id": 0,
+    "ownership_overlap": 0,
+    "tariff_overlap": 0,
+    "station_history_overlap": 0,
+    "port_history_overlap": 0,
+    "session_port_overlap": 0,
+    "session_vehicle_overlap": 0,
+    "booking_port_overlap": 0,
+    "booking_vehicle_overlap": 0,
+    "technician_work_overlap": 0,
+    "one_current_owner": 0,
+    "ownership_gap": 0,
+    "session_owner_time": 0,
+    "booking_owner_time": 0,
+    "booking_session_link": 0,
+    "walkin_cap_and_buffer": 0,
+    "session_connector": 0,
+    "reservation_connector": 0,
+    "inactive_during_session": 0,
+    "tariff_binding": 0,
+    "primary_fault_scope": 0,
+    "fault_during_session": 0,
+    "fault_timestamps": 0,
+    "maintenance_scope_time": 0,
+    "maintenance_during_session": 0,
+    "meter_bounds": 0,
+    "meter_boundaries": 0,
+    "meter_power_and_monotonicity": 0,
+    "assessment_matching_evidence": 0,
+    "assessment_anomaly_snapshot": 0,
+    "charge_integrity": 0,
+    "capture_amount_and_time": 0,
+    "capture_duplicates": 0,
+    "payment_attempt_overlap": 0,
+    "refund_capture_time": 0,
+    "refund_headroom": 0,
+    "meter_token_duplicates": 0,
+    "audit_correlation": 0
+  },
+  "tables_created": 32,
+  "commit_started": true,
+  "ddl_seconds": 1.0257579000008263,
+  "constraints": {
+    "PRIMARY KEY": 32,
+    "FOREIGN KEY": 43,
+    "CHECK": 176,
+    "UNIQUE": 17
+  },
+  "insertion_seconds": 7.691526000000522,
+  "validation_seconds": 2.6057560999997804,
+  "status": "PASS",
+  "exact_counts": {
+    "regions": 5,
+    "operators": 1,
+    "connector_types": 3,
+    "users": 5000,
+    "vehicle_models": 30,
+    "payment_methods": 3,
+    "audit_logs": 103057,
+    "operation_requests": 103057,
+    "stations": 300,
+    "vehicle_model_connectors": 45,
+    "vehicles": 2000,
+    "tariffs": 3,
+    "technicians": 100,
+    "charging_ports": 1000,
+    "station_status_history": 450,
+    "vehicle_ownerships": 2200,
+    "tariff_versions": 12,
+    "port_status_history": 1600,
+    "reservations": 4017,
+    "fault_events": 1925,
+    "maintenance_tasks": 5000,
+    "fault_blocks": 1925,
+    "charging_sessions": 10000,
+    "meter_segments": 9915,
+    "session_energy_assessments": 9913,
+    "session_energy_records": 38394,
+    "session_charges": 9522,
+    "metering_anomalies": 391,
+    "assessment_readings": 38394,
+    "payments": 10301,
+    "assessment_anomalies": 391,
+    "refunds": 242
+  },
+  "storage": [
+    [
+      "assessment_anomalies",
+      "16384",
+      "16384"
+    ],
+    [
+      "assessment_readings",
+      "16384",
+      "16384"
+    ],
+    [
+      "audit_logs",
+      "16302080",
+      "0"
+    ],
+    [
+      "charging_ports",
+      "98304",
+      "65536"
+    ],
+    [
+      "charging_sessions",
+      "1589248",
+      "1359872"
+    ],
+    [
+      "connector_types",
+      "16384",
+      "16384"
+    ],
+    [
+      "fault_blocks",
+      "147456",
+      "0"
+    ],
+    [
+      "fault_events",
+      "245760",
+      "147456"
+    ],
+    [
+      "maintenance_tasks",
+      "1589248",
+      "540672"
+    ],
+    [
+      "meter_segments",
+      "442368",
+      "0"
+    ],
+    [
+      "metering_anomalies",
+      "16384",
+      "16384"
+    ],
+    [
+      "operation_requests",
+      "14204928",
+      "0"
+    ],
+    [
+      "operators",
+      "16384",
+      "16384"
+    ],
+    [
+      "payment_methods",
+      "16384",
+      "16384"
+    ],
+    [
+      "payments",
+      "16384",
+      "49152"
+    ],
+    [
+      "port_status_history",
+      "163840",
+      "0"
+    ],
+    [
+      "refunds",
+      "16384",
+      "32768"
+    ],
+    [
+      "regions",
+      "16384",
+      "16384"
+    ],
+    [
+      "reservations",
+      "458752",
+      "294912"
+    ],
+    [
+      "session_charges",
+      "16384",
+      "16384"
+    ],
+    [
+      "session_energy_assessments",
+      "1589248",
+      "0"
+    ],
+    [
+      "session_energy_records",
+      "16384",
+      "32768"
+    ],
+    [
+      "station_status_history",
+      "65536",
+      "0"
+    ],
+    [
+      "stations",
+      "65536",
+      "49152"
+    ],
+    [
+      "tariff_versions",
+      "16384",
+      "16384"
+    ],
+    [
+      "tariffs",
+      "16384",
+      "32768"
+    ],
+    [
+      "technicians",
+      "16384",
+      "32768"
+    ],
+    [
+      "users",
+      "425984",
+      "131072"
+    ],
+    [
+      "vehicle_model_connectors",
+      "16384",
+      "16384"
+    ],
+    [
+      "vehicle_models",
+      "16384",
+      "16384"
+    ],
+    [
+      "vehicle_ownerships",
+      "131072",
+      "163840"
+    ],
+    [
+      "vehicles",
+      "131072",
+      "131072"
+    ]
+  ],
+  "exit_code": 0,
+  "errors": []
+}

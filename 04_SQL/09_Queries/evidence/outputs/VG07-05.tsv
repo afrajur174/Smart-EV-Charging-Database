@@ -1,0 +1,6 @@
+region_id	affected_ports	suspended_seconds	port_hours
+1	80	216000	60.00
+2	70	189000	52.50
+3	60	162000	45.00
+4	50	135000	37.50
+5	40	108000	30.00

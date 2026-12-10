@@ -1,0 +1,4 @@
+task_kind	task_state	tasks	mean_start_delay_minutes
+corrective	completed	1666	2.00
+preventive	canceled	115	NULL
+preventive	completed	3219	2.00

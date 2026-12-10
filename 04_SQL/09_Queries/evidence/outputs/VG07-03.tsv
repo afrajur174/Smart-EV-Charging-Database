@@ -1,0 +1,4 @@
+mode	connector_code	ports	minimum_kw	mean_kw	maximum_kw
+ac	AC	333	7.000	13.36	22.000
+dc	DC_A	334	50.000	95.24	150.000
+dc	DC_B	333	50.000	96.73	150.000

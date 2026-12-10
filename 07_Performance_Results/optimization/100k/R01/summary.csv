@@ -1,0 +1,3 @@
+tier,comparison,workload,variant,n,client_median_ms,client_q1_ms,client_q3_ms,client_iqr_ms,client_p95_ms,server_median_ms,server_q1_ms,server_q3_ms,server_iqr_ms,server_p95_ms
+100k,R01,W04,candidate,30,193.80165,191.47275,204.345375,12.872625,241.91661,192.978625,190.746062,203.782375,13.036313,241.225062
+100k,R01,W04,control,30,211.08145,208.522175,216.2659,7.743725,235.48518,210.2975,207.826063,215.638438,7.812375,234.811687

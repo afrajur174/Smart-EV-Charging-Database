@@ -1,0 +1,46 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "32.90"
+    },
+    "ordering_operation": {
+      "using_filesort": true,
+      "table": {
+        "table_name": "charging_sessions",
+        "access_type": "ref",
+        "possible_keys": [
+          "ix_charging_sessions_port_id",
+          "ix_vg09_sessions_initiated_port"
+        ],
+        "key": "ix_charging_sessions_port_id",
+        "used_key_parts": [
+          "port_id"
+        ],
+        "key_length": "4",
+        "ref": [
+          "const"
+        ],
+        "rows_examined_per_scan": 94,
+        "rows_produced_per_join": 46,
+        "filtered": "50.00",
+        "cost_info": {
+          "read_cost": "23.50",
+          "eval_cost": "4.70",
+          "prefix_cost": "32.90",
+          "data_read_per_join": "56K"
+        },
+        "used_columns": [
+          "session_id",
+          "port_id",
+          "reservation_id",
+          "session_state",
+          "initiated_at",
+          "started_at",
+          "terminal_at"
+        ],
+        "attached_condition": "((`voltgrid`.`charging_sessions`.`initiated_at` >= TIMESTAMP'2025-06-30 16:00:00') and (`voltgrid`.`charging_sessions`.`initiated_at` < TIMESTAMP'2025-12-31 16:00:00'))"
+      }
+    }
+  }
+}

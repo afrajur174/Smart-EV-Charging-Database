@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "rows_per_batch": 5000,
+  "temporary_tables": {
+    "control": "vg09_write_control",
+    "candidate": "vg09_write_candidate"
+  },
+  "index": "ix_vg09_sessions_initiated",
+  "columns": [
+    "initiated_at"
+  ],
+  "scope": "InnoDB temporary-table INSERT SELECT without copied FK definitions or durable commit",
+  "exact_reference_counts": {
+    "regions": 5,
+    "operators": 1,
+    "connector_types": 3,
+    "users": 5000,
+    "vehicle_models": 30,
+    "payment_methods": 3,
+    "audit_logs": 901565,
+    "operation_requests": 901565,
+    "stations": 300,
+    "vehicle_model_connectors": 45,
+    "vehicles": 2000,
+    "tariffs": 3,
+    "technicians": 100,
+    "charging_ports": 1000,
+    "station_status_history": 450,
+    "vehicle_ownerships": 2200,
+    "tariff_versions": 12,
+    "port_status_history": 1600,
+    "reservations": 40124,
+    "fault_events": 4541,
+    "maintenance_tasks": 5000,
+    "fault_blocks": 4541,
+    "charging_sessions": 100000,
+    "meter_segments": 99006,
+    "session_energy_assessments": 99011,
+    "session_energy_records": 384515,
+    "session_charges": 95106,
+    "metering_anomalies": 3919,
+    "assessment_readings": 384515,
+    "payments": 102839,
+    "assessment_anomalies": 3919,
+    "refunds": 2418
+  },
+  "statements": {
+    "control": "INSERT INTO `vg09_write_control` SELECT * FROM `charging_sessions` WHERE session_id BETWEEN 1 AND 5000 ORDER BY session_id",
+    "candidate": "INSERT INTO `vg09_write_candidate` SELECT * FROM `charging_sessions` WHERE session_id BETWEEN 1 AND 5000 ORDER BY session_id"
+  },
+  "limitations": "Includes common source-read cost and temporary-table behavior. Excludes durable redo, FK checks and commit cost."
+}

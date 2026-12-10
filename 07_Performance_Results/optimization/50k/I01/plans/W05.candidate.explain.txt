@@ -1,0 +1,84 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "666.58"
+    },
+    "ordering_operation": {
+      "using_filesort": false,
+      "grouping_operation": {
+        "using_temporary_table": true,
+        "using_filesort": true,
+        "cost_info": {
+          "sort_cost": "547.78"
+        },
+        "nested_loop": [
+          {
+            "table": {
+              "table_name": "c",
+              "access_type": "range",
+              "possible_keys": [
+                "PRIMARY",
+                "ix_vg09_sessions_initiated"
+              ],
+              "key": "ix_vg09_sessions_initiated",
+              "used_key_parts": [
+                "initiated_at"
+              ],
+              "key_length": "8",
+              "rows_examined_per_scan": 139,
+              "rows_produced_per_join": 139,
+              "filtered": "100.00",
+              "using_index": true,
+              "cost_info": {
+                "read_cost": "15.18",
+                "eval_cost": "13.90",
+                "prefix_cost": "29.08",
+                "data_read_per_join": "166K"
+              },
+              "used_columns": [
+                "session_id",
+                "initiated_at"
+              ],
+              "attached_condition": "((`voltgrid-bench50k`.`c`.`initiated_at` >= TIMESTAMP'2025-06-14 16:00:00') and (`voltgrid-bench50k`.`c`.`initiated_at` < TIMESTAMP'2025-06-15 16:00:00'))"
+            }
+          },
+          {
+            "table": {
+              "table_name": "m",
+              "access_type": "ref",
+              "possible_keys": [
+                "PRIMARY",
+                "uq_session_energy_records_session_id_event_token",
+                "ix_session_energy_records_session_id_segment_no"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "session_id"
+              ],
+              "key_length": "8",
+              "ref": [
+                "voltgrid-bench50k.c.session_id"
+              ],
+              "rows_examined_per_scan": 3,
+              "rows_produced_per_join": 547,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "34.94",
+                "eval_cost": "54.78",
+                "prefix_cost": "118.80",
+                "data_read_per_join": "128K"
+              },
+              "used_columns": [
+                "session_id",
+                "reading_no",
+                "segment_no",
+                "cumulative_kwh"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

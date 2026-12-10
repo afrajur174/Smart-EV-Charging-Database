@@ -1,0 +1,271 @@
+{
+  "phase": "5.7",
+  "database": "voltgrid",
+  "server_version": "8.0.46",
+  "verification_folder": "04_SQL/Execution_Logs/20261209T173524636855Z-phase5_5-final",
+  "table_definition_sha256": "5bd44b4a41b7dc18c381bc6ec14c7c855bfaba215d7f270bc23d86e3fe345e37",
+  "tables": 32,
+  "columns": 199,
+  "procedures": 41,
+  "foreign_keys": 43,
+  "enforced_checks": 176,
+  "integrity_indexes": 77,
+  "triggers": 10,
+  "views": 2,
+  "restricted_runtime_accounts": 7,
+  "restricted_roles": 7,
+  "restricted_runtime_results": {
+    "passed": 45,
+    "failed": 1,
+    "deferred": "SEC-ANALYST-READ 1143"
+  },
+  "row_counts": {
+    "regions": 0,
+    "operators": 0,
+    "connector_types": 0,
+    "users": 0,
+    "vehicle_models": 0,
+    "payment_methods": 0,
+    "audit_logs": 0,
+    "operation_requests": 0,
+    "stations": 0,
+    "vehicle_model_connectors": 0,
+    "vehicles": 0,
+    "tariffs": 0,
+    "technicians": 0,
+    "charging_ports": 0,
+    "station_status_history": 0,
+    "vehicle_ownerships": 0,
+    "tariff_versions": 0,
+    "port_status_history": 0,
+    "reservations": 0,
+    "fault_events": 0,
+    "maintenance_tasks": 0,
+    "fault_blocks": 0,
+    "charging_sessions": 0,
+    "meter_segments": 0,
+    "session_energy_assessments": 0,
+    "session_energy_records": 0,
+    "session_charges": 0,
+    "metering_anomalies": 0,
+    "assessment_readings": 0,
+    "payments": 0,
+    "assessment_anomalies": 0,
+    "refunds": 0
+  },
+  "course_template_sha256": "72de6b50226a78bc51b30cc5913f0774c3c199e2092cf0f5c486d13ac4a30468",
+  "restore_bootstrap": {
+    "file": "04_SQL/01_Database/001_create_database.sql",
+    "sha256": "257baf98825b5d97727022ace641a9928d4923617fa0a7b572e713c3f543147a"
+  },
+  "bundles": [
+    {
+      "file": "04_SQL/12_Export/01_tables_and_legacy.sql",
+      "sha256": "8e32711554c8f5c6f83f65635855cfdaa26dee824768646c53d8e268d0851dbe",
+      "ordered_sources": [
+        {
+          "file": "04_SQL/02_Tables/01_01_regions.sql",
+          "sha256": "9f26af0393019a2146e502f6da4bf35e7efe2911bf31d566365a0c504ab30a08"
+        },
+        {
+          "file": "04_SQL/02_Tables/01_02_operators.sql",
+          "sha256": "10392c9b624c1b06f7a72fd3ad35d8ae1df8075ca1464de6620d0f217e36d9f8"
+        },
+        {
+          "file": "04_SQL/02_Tables/01_03_connector_types.sql",
+          "sha256": "b2c37b966a4fd8f97c7258cf0bccf1893dc22f88af1026ab8b5dfef282b47336"
+        },
+        {
+          "file": "04_SQL/02_Tables/01_04_users.sql",
+          "sha256": "68c67d9eb5c3261bf6449928f12862a77de30d6bfbaf23bd38c66386f8d107c9"
+        },
+        {
+          "file": "04_SQL/02_Tables/01_05_vehicle_models.sql",
+          "sha256": "f3b0c3af8cbdc850688f59219b8981ce40e3e37d60118c4958aa8970b0191501"
+        },
+        {
+          "file": "04_SQL/02_Tables/01_06_payment_methods.sql",
+          "sha256": "0091f4b089d1b1b29eda119c40a207af5479b240568110a6d70f60c76174f570"
+        },
+        {
+          "file": "04_SQL/02_Tables/01_07_audit_logs.sql",
+          "sha256": "b5e7877676ca772cc942668e4fcf13c652d9035b5bcad67e457a8023c1a21b7e"
+        },
+        {
+          "file": "04_SQL/02_Tables/01_08_operation_requests.sql",
+          "sha256": "8464d906c5d6a83f6c507ab5da1a42f53cb7b5b196c16149c8f2554b8bbfbaec"
+        },
+        {
+          "file": "04_SQL/02_Tables/02_01_stations.sql",
+          "sha256": "d0ff3079a5d50c022e77f48f4e9366bd72f6b518326d3e61181706fd13b77561"
+        },
+        {
+          "file": "04_SQL/02_Tables/02_02_vehicle_model_connectors.sql",
+          "sha256": "c5475dd1b9308ac018e63c265f2fe64476f71387ca2702388e623dc0666abac0"
+        },
+        {
+          "file": "04_SQL/02_Tables/02_03_vehicles.sql",
+          "sha256": "8f9b43a8c4648743a4b249bd3a2fdc0b325478f374641660e39d81e3ede0027d"
+        },
+        {
+          "file": "04_SQL/02_Tables/02_04_tariffs.sql",
+          "sha256": "405d9093f311852b68d4722a83517b437cf116cc3d9c62ec7298defe620b6ac1"
+        },
+        {
+          "file": "04_SQL/02_Tables/02_05_technicians.sql",
+          "sha256": "640a63ea8d62f917a4a75fa3e1ea815d72283c81763cec27ae8c18b4b8f48865"
+        },
+        {
+          "file": "04_SQL/02_Tables/03_01_charging_ports.sql",
+          "sha256": "5532015def0b7bda10d5ecfc44610bfb660ae8e8ebdc0a16d376044e6d01417c"
+        },
+        {
+          "file": "04_SQL/02_Tables/03_02_station_status_history.sql",
+          "sha256": "e478d0f765c487dc45473320d15ff2fe839141f97e1dfe09e3c9151f05d6710f"
+        },
+        {
+          "file": "04_SQL/02_Tables/03_03_vehicle_ownerships.sql",
+          "sha256": "d3e8d1b9109dcb701b2a6dc1c3dbaeaf6bd1cf24a2d0cf3d5e118e1c5ac9543b"
+        },
+        {
+          "file": "04_SQL/02_Tables/03_04_tariff_versions.sql",
+          "sha256": "67028cef75eb8be7394a6df3a014570a43ab5e3409f734f4fc1ce77304fc0cfb"
+        },
+        {
+          "file": "04_SQL/02_Tables/04_01_port_status_history.sql",
+          "sha256": "93d2faddd7640db70e630d26eb0887d2bfee0b6d1fbe7a9ea75e84ab0d91c970"
+        },
+        {
+          "file": "04_SQL/02_Tables/04_02_reservations.sql",
+          "sha256": "ba20acbaf3aef69cce308db0d6ce90764c474c81205fbb5abad3fde7d7028bc7"
+        },
+        {
+          "file": "04_SQL/02_Tables/04_03_fault_events.sql",
+          "sha256": "60c1204ad7e1800b421212997adc333c7c0d887f8398a922790df3ec75816d31"
+        },
+        {
+          "file": "04_SQL/02_Tables/05_01_maintenance_tasks.sql",
+          "sha256": "b54d03d75e62299dee81725a88b8190b60208006aee1305e901ec2ba350ed83f"
+        },
+        {
+          "file": "04_SQL/02_Tables/05_02_fault_blocks.sql",
+          "sha256": "d33da70e2615956275edf496f5551fe7f15aae37beb0cb232193bee3619774e0"
+        },
+        {
+          "file": "04_SQL/02_Tables/05_03_charging_sessions.sql",
+          "sha256": "bfeb32882705923e3fe87db4e9d4c7f6ae4d7c51a82c78471265125938aabb45"
+        },
+        {
+          "file": "04_SQL/02_Tables/06_01_meter_segments.sql",
+          "sha256": "a3df217e1fc9b51f6f936f0fde45550f1e1ed9a5893cd5761790637e021a2f5d"
+        },
+        {
+          "file": "04_SQL/02_Tables/06_02_session_energy_assessments.sql",
+          "sha256": "97c86e134033e08284976500526e477deda2a44df4d583c98fab399b1cebe619"
+        },
+        {
+          "file": "04_SQL/02_Tables/07_01_session_energy_records.sql",
+          "sha256": "f07e173cd8ba079cb2133cbd60ed03f7aeef54badac6f5d1893bdb4c729306f2"
+        },
+        {
+          "file": "04_SQL/02_Tables/07_02_session_charges.sql",
+          "sha256": "a7c64b811bfe1108eed05fb1149c5896e237e086621867514a28649990b58263"
+        },
+        {
+          "file": "04_SQL/02_Tables/08_01_metering_anomalies.sql",
+          "sha256": "bb92ec247e28706eb428d6857d1eeeecaf84524348b69acf08b307ea1d2c7af6"
+        },
+        {
+          "file": "04_SQL/02_Tables/08_02_assessment_readings.sql",
+          "sha256": "9927653b5144432ee470fbf02a07922436cd70dea3ccd31f18e13056a225be8f"
+        },
+        {
+          "file": "04_SQL/02_Tables/08_03_payments.sql",
+          "sha256": "9d667ce2d73f011ec539405aaa2e19ca4e6317f56251d5f740f20700ab4e0faa"
+        },
+        {
+          "file": "04_SQL/02_Tables/09_01_assessment_anomalies.sql",
+          "sha256": "701747a9294f76dd4ccbd4d0f6f6fc31c0ced7ac23ca7ed5561e0bc4cbb71e79"
+        },
+        {
+          "file": "04_SQL/02_Tables/09_02_refunds.sql",
+          "sha256": "8d4f2d1c253d26114351f61850ad02112e9b7936a220e7f18af0bf5b6ec61b47"
+        },
+        {
+          "file": "04_SQL/04_Stored_Procedures/010_receipts_and_audit.sql",
+          "sha256": "6bb15d409023e9266a60c7911e4ef79b831ee445ae349ad9f2acf3f94f2c8b8a"
+        },
+        {
+          "file": "04_SQL/04_Stored_Procedures/020_ownership_and_tariffs.sql",
+          "sha256": "1e6dcc61ed6aea1485ce8eee76559b80739b90e1938c7dba890aba4fcb427869"
+        },
+        {
+          "file": "04_SQL/04_Stored_Procedures/022_customer_eligibility.sql",
+          "sha256": "60030d9746fbb2d12255cfa73abe3c0062dd47bc39e8bd2469bc49557ac83b0e"
+        },
+        {
+          "file": "04_SQL/04_Stored_Procedures/030_admission_guards.sql",
+          "sha256": "c106b5caf91e72fa6d26f52f3f77bc621caac5b40b0ce647fd8c1567e80c5572"
+        },
+        {
+          "file": "04_SQL/04_Stored_Procedures/031_reservations_and_charging.sql",
+          "sha256": "8a517e77e6aa1c2efd348e3046365afd5ec55be87537610e676513d6af544ddd"
+        },
+        {
+          "file": "04_SQL/04_Stored_Procedures/040_meter_ingest_and_review.sql",
+          "sha256": "a8336e991fc120ce62f0fa190d757eb27d57d7f62a29c3ba177504e60c835efc"
+        },
+        {
+          "file": "04_SQL/04_Stored_Procedures/041_assessment_and_issuance.sql",
+          "sha256": "c6cf518965272ca20994376a92b468e40cbb1d48055aba821ca3b72caac02698"
+        },
+        {
+          "file": "04_SQL/04_Stored_Procedures/050_payments_and_refunds.sql",
+          "sha256": "beb690b1e6d31c43fbb703cd476c3b8805f2de2fc5777c9b76b395f333b9eebb"
+        },
+        {
+          "file": "04_SQL/04_Stored_Procedures/060_faults_and_clearance.sql",
+          "sha256": "acdc2734b129fdab649b0e8d7aab994be84922856f851fa25959e5e50d236754"
+        },
+        {
+          "file": "04_SQL/04_Stored_Procedures/061_maintenance.sql",
+          "sha256": "e0a7a1657563a7ae470ffa65c7fb79272add03565828ec9df0e54f63f44e114b"
+        }
+      ]
+    },
+    {
+      "file": "04_SQL/12_Export/02_admin_security.sql",
+      "sha256": "78e24cec3e5b18f4fffeaf9b9d3a4ec8421447e38047738faf1d60120ee586e4",
+      "ordered_sources": [
+        {
+          "file": "04_SQL/07_Security/010_create_locked_principals.sql",
+          "sha256": "902d274346a1cfc67f1edc343e4020e9e998d74f0ff2415e98d411944a45f840"
+        },
+        {
+          "file": "04_SQL/07_Security/020_grant_definer_dependencies.sql",
+          "sha256": "7e25998d380c0ab35ca44c3437df880c6b954ea2de090bd047d91f9f483ff95c"
+        },
+        {
+          "file": "04_SQL/07_Security/030_create_runtime_gateways.sql",
+          "sha256": "9b9c83b20a966cb4fe239ec3cf273661b9d9ebad55b230ed0bc559bc8b221f7a"
+        },
+        {
+          "file": "04_SQL/07_Security/040_grant_runtime_roles.sql",
+          "sha256": "c2d22019b5bdbad3085db95e6b7cff2944c54bda98cc47f1b7f40db933561631"
+        },
+        {
+          "file": "04_SQL/07_Security/065_materialize_analyst_inventory.sql",
+          "sha256": "c0de69dfce62766bebab4e016a59ec1bc05e74f9a23c7b1226c369c49ee4f1c7"
+        },
+        {
+          "file": "04_SQL/05_Triggers/010_protect_history_updates.sql",
+          "sha256": "6c755f10fa602a3447d3db907aa5dc3851771a27f8910ee36cb2b3390ae7fa95"
+        },
+        {
+          "file": "04_SQL/05_Triggers/020_protect_history_deletes.sql",
+          "sha256": "f62a2ada88be5966c05e9e04e7429d25693097e0f1cac3fb30cabca8b7cbe1ab"
+        }
+      ]
+    }
+  ]
+}

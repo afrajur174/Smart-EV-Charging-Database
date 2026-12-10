@@ -1,0 +1,10 @@
+method_code	payment_state	attempts	attempted_cny	captured_cny
+INVOICE	failed	776	15340.52	0.00
+INVOICE	reconciliation_required	161	3411.79	0.00
+INVOICE	succeeded	6218	128435.37	128435.37
+NETWORK_CARD	failed	3010	62041.01	0.00
+NETWORK_CARD	reconciliation_required	650	13234.27	0.00
+NETWORK_CARD	succeeded	25441	521155.14	521155.14
+WALLET	failed	7096	144748.54	0.00
+WALLET	reconciliation_required	1477	30166.19	0.00
+WALLET	succeeded	58010	1177258.85	1177258.85

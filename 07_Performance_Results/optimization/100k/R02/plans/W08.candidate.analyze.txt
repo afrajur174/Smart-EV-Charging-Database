@@ -1,0 +1,12 @@
+-> Sort: local_month  (actual time=363..363 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=363..363 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=363..363 rows=12 loops=1)
+            -> Filter: (p.charge_session_id is null)  (cost=97.3e+6 rows=971e+6) (actual time=255..358 rows=5437 loops=1)
+                -> Nested loop antijoin  (cost=97.3e+6 rows=971e+6) (actual time=255..357 rows=5437 loops=1)
+                    -> Table scan on c  (cost=9609 rows=94886) (actual time=0.35..30.5 rows=95106 loops=1)
+                    -> Covering index lookup on p using <auto_key0> (charge_session_id=c.session_id)  (cost=12459..12461 rows=10) (actual time=0.00336..0.00336 rows=0.943 loops=95106)
+                        -> Materialize CTE paid  (cost=12459..12459 rows=10229) (actual time=255..255 rows=89669 loops=1)
+                            -> Group (no aggregates)  (cost=11436 rows=10229) (actual time=1.18..171 rows=89669 loops=1)
+                                -> Filter: (payments.payment_state = 'succeeded')  (cost=10413 rows=10229) (actual time=1.17..159 rows=89669 loops=1)
+                                    -> Index scan on payments using ix_payments_charge_session_id  (cost=10413 rows=102286) (actual time=1.17..151 rows=102839 loops=1)
+

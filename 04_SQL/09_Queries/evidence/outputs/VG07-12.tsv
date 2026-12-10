@@ -1,0 +1,5 @@
+booking_state	requests	minimum_minutes	mean_minutes	maximum_minutes
+canceled	3333	60	1828.50	3600
+expired	3334	60	1823.49	3600
+fulfilled	30124	60	1826.95	3600
+rejected	3333	60	1825.62	3600

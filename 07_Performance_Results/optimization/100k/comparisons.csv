@@ -1,0 +1,13 @@
+comparison,workload,server_control_ms,server_candidate_ms,median_improvement_pct,speedup,client_control_ms,client_candidate_ms,decision
+I01,W02,197.1835,197.27275,-0.0453,0.9995,197.94495,198.1359,Neutral for this workload.
+I01,W05,39.185,2.973,92.4129,13.1803,40.339,4.36755,"Recommend for selective meter cohorts, subject to the tier checks."
+I01R,W04,207.900375,191.961625,7.6665,1.083,208.59495,193.0092,Attribute the measured difference to the combined variant and keep the rewrite available.
+I02,W01,0.570875,0.428,25.0274,1.3338,1.02615,0.86125,"Faster, with a 0.143 ms median saving. Defer the extra structure for this submillisecond workload."
+I03,W01,0.550375,0.5685,-3.2932,0.9681,1.04675,1.00075,Reject for the tested selective port workload.
+I04,W03,0.551125,0.42875,22.2046,1.2854,0.9038,0.73685,"Faster, with a 0.122 ms median saving. Defer on absolute impact."
+I05,W06,194.615625,459.487,-136.0997,0.4235,195.302,460.18835,Reject. Visibility changed the plan and increased latency.
+I06,W07,185.369,527.891625,-184.7788,0.3511,186.1246,528.6591,Reject. A covering candidate can still change the chosen join order unfavorably.
+I07,W10,12.333375,11.17525,9.3902,1.1036,12.93535,11.86715,Below the 10% median threshold. Prefer the measured cohort rewrite.
+R01,W04,210.2975,192.978625,8.2354,1.0897,211.08145,193.80165,Keep the simpler sargable form used by the analytical catalog. The paired benefit was 8.24%.
+R02,W08,366.192125,330.22425,9.8221,1.1089,367.0682,330.98735,Promising but below the practical 10% threshold in this workload sample.
+R03,W10,11.81825,6.82125,42.2821,1.7326,12.51835,7.6099,Retain the query rewrite as the preferred tested form. It requires no additional index.

@@ -1,0 +1,9 @@
+-> Sort: s.initiated_at, s.session_id  (actual time=0.12..0.12 rows=1 loops=1)
+    -> Stream results  (cost=19 rows=4.91) (actual time=0.0772..0.107 rows=1 loops=1)
+        -> Nested loop inner join  (cost=19 rows=4.91) (actual time=0.072..0.102 rows=1 loops=1)
+            -> Nested loop inner join  (cost=17.2 rows=4.91) (actual time=0.0668..0.0968 rows=1 loops=1)
+                -> Index lookup on o using ix_vehicle_ownerships_user_id (user_id=1)  (cost=1.77 rows=2) (actual time=0.0271..0.0279 rows=2 loops=1)
+                -> Filter: ((s.initiated_at >= TIMESTAMP'2025-06-30 16:00:00') and (s.initiated_at < TIMESTAMP'2025-12-31 16:00:00'))  (cost=5.64 rows=2.45) (actual time=0.031..0.0339 rows=0.5 loops=2)
+                    -> Index lookup on s using ix_charging_sessions_ownership_id (ownership_id=o.ownership_id)  (cost=5.64 rows=22.1) (actual time=0.0289..0.0324 rows=12.5 loops=2)
+            -> Single-row index lookup on p using PRIMARY (port_id=s.port_id)  (cost=0.27 rows=1) (actual time=0.0043..0.0044 rows=1 loops=1)
+

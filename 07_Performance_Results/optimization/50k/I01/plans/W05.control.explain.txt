@@ -1,0 +1,77 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "30412.08"
+    },
+    "ordering_operation": {
+      "using_filesort": false,
+      "grouping_operation": {
+        "using_temporary_table": true,
+        "using_filesort": true,
+        "cost_info": {
+          "sort_cost": "21758.13"
+        },
+        "nested_loop": [
+          {
+            "table": {
+              "table_name": "c",
+              "access_type": "ALL",
+              "possible_keys": [
+                "PRIMARY"
+              ],
+              "rows_examined_per_scan": 49700,
+              "rows_produced_per_join": 5521,
+              "filtered": "11.11",
+              "cost_info": {
+                "read_cost": "4538.14",
+                "eval_cost": "552.11",
+                "prefix_cost": "5090.25",
+                "data_read_per_join": "6M"
+              },
+              "used_columns": [
+                "session_id",
+                "initiated_at"
+              ],
+              "attached_condition": "((`voltgrid-bench50k`.`c`.`initiated_at` >= TIMESTAMP'2025-06-14 16:00:00') and (`voltgrid-bench50k`.`c`.`initiated_at` < TIMESTAMP'2025-06-15 16:00:00'))"
+            }
+          },
+          {
+            "table": {
+              "table_name": "m",
+              "access_type": "ref",
+              "possible_keys": [
+                "PRIMARY",
+                "uq_session_energy_records_session_id_event_token",
+                "ix_session_energy_records_session_id_segment_no"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "session_id"
+              ],
+              "key_length": "8",
+              "ref": [
+                "voltgrid-bench50k.c.session_id"
+              ],
+              "rows_examined_per_scan": 3,
+              "rows_produced_per_join": 21758,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "1387.88",
+                "eval_cost": "2175.81",
+                "prefix_cost": "8653.95",
+                "data_read_per_join": "4M"
+              },
+              "used_columns": [
+                "session_id",
+                "reading_no",
+                "segment_no",
+                "cumulative_kwh"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

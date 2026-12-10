@@ -1,0 +1,11 @@
+-> Sort: local_month  (actual time=400..400 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=400..400 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=400..400 rows=12 loops=1)
+            -> Nested loop antijoin  (cost=971e+6 rows=9.71e+9) (actual time=191..394 rows=5437 loops=1)
+                -> Table scan on c  (cost=9609 rows=94886) (actual time=0.346..34 rows=95106 loops=1)
+                -> Single-row index lookup on <subquery2> using <auto_distinct_key> (charge_session_id=c.session_id)  (cost=20642..20642 rows=1) (actual time=0.00371..0.00371 rows=0.943 loops=95106)
+                    -> Materialize with deduplication  (cost=20641..20641 rows=102286) (actual time=190..190 rows=89669 loops=1)
+                        -> Filter: (p.charge_session_id is not null)  (cost=10413 rows=102286) (actual time=0.227..49 rows=89669 loops=1)
+                            -> Filter: (p.payment_state = 'succeeded')  (cost=10413 rows=102286) (actual time=0.227..44.2 rows=89669 loops=1)
+                                -> Table scan on p  (cost=10413 rows=102286) (actual time=0.225..36 rows=102839 loops=1)
+

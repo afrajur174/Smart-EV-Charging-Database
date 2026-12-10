@@ -1,0 +1,21 @@
+{
+  "seed": 570610,
+  "local_start": "2025-01-01",
+  "days": 365,
+  "regions": [
+    {"code": "SHA", "name": "Shanghai", "classes": [26, 22, 21, 11], "technicians": 27},
+    {"code": "BEI", "name": "Beijing", "classes": [24, 18, 19, 9], "technicians": 23},
+    {"code": "SHE", "name": "Shenzhen", "classes": [20, 16, 16, 8], "technicians": 20},
+    {"code": "NAN", "name": "Nanjing", "classes": [17, 13, 13, 7], "technicians": 17},
+    {"code": "HAN", "name": "Hangzhou", "classes": [13, 11, 11, 5], "technicians": 13}
+  ],
+  "users": 5000,
+  "vehicles": 2000,
+  "transfers": 200,
+  "tiers": {
+    "pilot": {"sessions": 600, "maintenance": 100},
+    "10k": {"sessions": 10000, "maintenance": 5000},
+    "50k": {"sessions": 50000, "maintenance": 5000},
+    "100k": {"sessions": 100000, "maintenance": 5000}
+  }
+}

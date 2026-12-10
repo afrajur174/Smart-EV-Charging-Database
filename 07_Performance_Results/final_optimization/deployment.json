@@ -1,0 +1,549 @@
+{
+  "status": "PASS",
+  "post_install_verified_utc": "2026-12-10T15:19:20.637695+00:00",
+  "optional_index": "ix_vg09_sessions_initiated",
+  "baseline_integrity_indexes": 77,
+  "total_indexes": 78,
+  "exact_counts": {
+    "regions": 5,
+    "operators": 1,
+    "connector_types": 3,
+    "users": 5000,
+    "vehicle_models": 30,
+    "payment_methods": 3,
+    "audit_logs": 901565,
+    "operation_requests": 901565,
+    "stations": 300,
+    "vehicle_model_connectors": 45,
+    "vehicles": 2000,
+    "tariffs": 3,
+    "technicians": 100,
+    "charging_ports": 1000,
+    "station_status_history": 450,
+    "vehicle_ownerships": 2200,
+    "tariff_versions": 12,
+    "port_status_history": 1600,
+    "reservations": 40124,
+    "fault_events": 4541,
+    "maintenance_tasks": 5000,
+    "fault_blocks": 4541,
+    "charging_sessions": 100000,
+    "meter_segments": 99006,
+    "session_energy_assessments": 99011,
+    "session_energy_records": 384515,
+    "session_charges": 95106,
+    "metering_anomalies": 3919,
+    "assessment_readings": 384515,
+    "payments": 102839,
+    "assessment_anomalies": 3919,
+    "refunds": 2418
+  },
+  "total_rows": 3145336,
+  "workloads": {
+    "W01": {
+      "rows": 41,
+      "result_sha256": "438ac4944e41156e4ca02366097632442af86e4931dd3e1a731e45e5de1a64bf"
+    },
+    "W02": {
+      "rows": 15,
+      "result_sha256": "e0b742ad44a8f819f1abb9e32df62e1e3efc7c60d9477dd0e09ddce7ae0c313f"
+    },
+    "W03": {
+      "rows": 3,
+      "result_sha256": "8411463a0ff3a5c0ff9b1ea6be8fd931005de2942c16bafbcb327593f0ab2dfa"
+    },
+    "W04": {
+      "rows": 5,
+      "result_sha256": "19b88476bd0852df2d3a52ef8f827562986e43e7cef171e9c027e8ce4e759920"
+    },
+    "W05": {
+      "rows": 270,
+      "result_sha256": "72d651b7fa5fa132416276f17b8068b8a3f660d41274b49cee0991f9b9782e39"
+    },
+    "W06": {
+      "rows": 15,
+      "result_sha256": "0f030e4fbe5a1e883fba8fd3b943c521a0cb61a3e3637edf75cafcc941484974"
+    },
+    "W07": {
+      "rows": 5,
+      "result_sha256": "9784a975616f48aaa3dbc9465e046dd1cc05891bf13e29652598529a42255c36"
+    },
+    "W08": {
+      "rows": 12,
+      "result_sha256": "5aec66b8821c76d1df09d4f845e34a522f5385ecd9b1e4e7b8a9e0aa1466954f"
+    },
+    "W09": {
+      "rows": 1,
+      "result_sha256": "6a9020fcdf3d6053d7bf0c2c940240bed9182608bc9bee87ede9b69ed8db7713"
+    },
+    "W10": {
+      "rows": 10,
+      "result_sha256": "9318ee86f82af20ee36a55920e0a61ae4e975c083b136753f45ad2f4242cbd20"
+    },
+    "R03": {
+      "rows": 10,
+      "result_sha256": "9318ee86f82af20ee36a55920e0a61ae4e975c083b136753f45ad2f4242cbd20"
+    }
+  },
+  "representative_plan": "W05-final.analyze.txt",
+  "university_template_sha256": "72de6b50226a78bc51b30cc5913f0774c3c199e2092cf0f5c486d13ac4a30468",
+  "table_ddl_changes": [
+    "One visible secondary index on charging_sessions.initiated_at"
+  ],
+  "chosen_meter_evidence": [
+    {
+      "tier": "10k",
+      "comparison": "I01",
+      "workload": "W05",
+      "server_control_ms": "4.333",
+      "server_candidate_ms": "0.631",
+      "median_improvement_pct": "85.4373",
+      "speedup": "6.8669",
+      "server_iqr_control_ms": "0.162187",
+      "server_p95_control_ms": "4.680875",
+      "client_median_control_ms": "5.03805",
+      "client_iqr_control_ms": "0.241",
+      "client_p95_control_ms": "5.350805",
+      "server_iqr_candidate_ms": "0.129375",
+      "server_p95_candidate_ms": "0.88375",
+      "client_median_candidate_ms": "1.04665",
+      "client_iqr_candidate_ms": "0.247725",
+      "client_p95_candidate_ms": "1.413945",
+      "result_rows": "23",
+      "result_sha256": "58427ac9785e2e27af823d9dc35f3501d4a47cf1d9a4f57303ee5dd59e86a4f9"
+    },
+    {
+      "tier": "50k",
+      "comparison": "I01",
+      "workload": "W05",
+      "server_control_ms": "19.5495",
+      "server_candidate_ms": "1.587375",
+      "median_improvement_pct": "91.8802",
+      "speedup": "12.3156",
+      "server_iqr_control_ms": "0.340875",
+      "server_p95_control_ms": "20.403662",
+      "client_median_control_ms": "20.75245",
+      "client_iqr_control_ms": "0.42085",
+      "client_p95_control_ms": "21.181175",
+      "server_iqr_candidate_ms": "0.120625",
+      "server_p95_candidate_ms": "2.396062",
+      "client_median_candidate_ms": "2.41885",
+      "client_iqr_candidate_ms": "0.325025",
+      "client_p95_candidate_ms": "3.15034",
+      "result_rows": "134",
+      "result_sha256": "c43c0b8cdd5de7d8a5ced9ae966acfada9bcad7b7cd075c41c1e12383766d40c"
+    },
+    {
+      "tier": "100k",
+      "comparison": "I01",
+      "workload": "W05",
+      "server_control_ms": "39.185",
+      "server_candidate_ms": "2.973",
+      "median_improvement_pct": "92.4129",
+      "speedup": "13.1803",
+      "server_iqr_control_ms": "1.779312",
+      "server_p95_control_ms": "42.17355",
+      "client_median_control_ms": "40.339",
+      "client_iqr_control_ms": "1.394025",
+      "client_p95_control_ms": "43.105275",
+      "server_iqr_candidate_ms": "0.1745",
+      "server_p95_candidate_ms": "3.699625",
+      "client_median_candidate_ms": "4.36755",
+      "client_iqr_candidate_ms": "0.2754",
+      "client_p95_candidate_ms": "4.82465",
+      "result_rows": "270",
+      "result_sha256": "72d651b7fa5fa132416276f17b8068b8a3f660d41274b49cee0991f9b9782e39"
+    }
+  ],
+  "retained_rewrite_evidence": [
+    {
+      "tier": "10k",
+      "comparison": "R03",
+      "workload": "W10",
+      "server_control_ms": "10.10375",
+      "server_candidate_ms": "3.6555",
+      "median_improvement_pct": "63.8204",
+      "speedup": "2.764",
+      "server_iqr_control_ms": "0.352187",
+      "server_p95_control_ms": "10.798012",
+      "client_median_control_ms": "10.79",
+      "client_iqr_control_ms": "0.412675",
+      "client_p95_control_ms": "11.56791",
+      "server_iqr_candidate_ms": "0.144688",
+      "server_p95_candidate_ms": "4.236075",
+      "client_median_candidate_ms": "4.40545",
+      "client_iqr_candidate_ms": "0.292525",
+      "client_p95_candidate_ms": "4.92079",
+      "result_rows": "10",
+      "result_sha256": "cee4b460d3937bfc7dd0e68ca973dd4f54800b3099964fe5ff4ce94def3cd321"
+    },
+    {
+      "tier": "50k",
+      "comparison": "R03",
+      "workload": "W10",
+      "server_control_ms": "10.593625",
+      "server_candidate_ms": "5.065375",
+      "median_improvement_pct": "52.1847",
+      "speedup": "2.0914",
+      "server_iqr_control_ms": "0.160312",
+      "server_p95_control_ms": "11.310037",
+      "client_median_control_ms": "11.2156",
+      "client_iqr_control_ms": "0.270025",
+      "client_p95_control_ms": "12.36232",
+      "server_iqr_candidate_ms": "0.09775",
+      "server_p95_candidate_ms": "5.296587",
+      "client_median_candidate_ms": "5.66385",
+      "client_iqr_candidate_ms": "0.297575",
+      "client_p95_candidate_ms": "6.0502",
+      "result_rows": "10",
+      "result_sha256": "89ea68a76503b4345a215705f043971dd061d886b12c1e47791334e6a7b80d13"
+    },
+    {
+      "tier": "100k",
+      "comparison": "R03",
+      "workload": "W10",
+      "server_control_ms": "11.81825",
+      "server_candidate_ms": "6.82125",
+      "median_improvement_pct": "42.2821",
+      "speedup": "1.7326",
+      "server_iqr_control_ms": "0.315562",
+      "server_p95_control_ms": "15.4653",
+      "client_median_control_ms": "12.51835",
+      "client_iqr_control_ms": "0.506675",
+      "client_p95_control_ms": "16.25845",
+      "server_iqr_candidate_ms": "0.229125",
+      "server_p95_candidate_ms": "7.675725",
+      "client_median_candidate_ms": "7.6099",
+      "client_iqr_candidate_ms": "0.2162",
+      "client_p95_candidate_ms": "8.547955",
+      "result_rows": "10",
+      "result_sha256": "9318ee86f82af20ee36a55920e0a61ae4e975c083b136753f45ad2f4242cbd20"
+    }
+  ],
+  "allocation_snapshot_before": [
+    [
+      "assessment_anomalies",
+      "212992",
+      "114688"
+    ],
+    [
+      "assessment_readings",
+      "17367040",
+      "8929280"
+    ],
+    [
+      "audit_logs",
+      "142262272",
+      "0"
+    ],
+    [
+      "charging_ports",
+      "98304",
+      "65536"
+    ],
+    [
+      "charging_sessions",
+      "14172160",
+      "13189120"
+    ],
+    [
+      "connector_types",
+      "16384",
+      "16384"
+    ],
+    [
+      "fault_blocks",
+      "294912",
+      "0"
+    ],
+    [
+      "fault_events",
+      "524288",
+      "245760"
+    ],
+    [
+      "maintenance_tasks",
+      "1589248",
+      "540672"
+    ],
+    [
+      "meter_segments",
+      "4734976",
+      "0"
+    ],
+    [
+      "metering_anomalies",
+      "442368",
+      "114688"
+    ],
+    [
+      "operation_requests",
+      "115261440",
+      "0"
+    ],
+    [
+      "operators",
+      "16384",
+      "16384"
+    ],
+    [
+      "payment_methods",
+      "16384",
+      "16384"
+    ],
+    [
+      "payments",
+      "12075008",
+      "11059200"
+    ],
+    [
+      "port_status_history",
+      "163840",
+      "0"
+    ],
+    [
+      "refunds",
+      "311296",
+      "212992"
+    ],
+    [
+      "regions",
+      "16384",
+      "16384"
+    ],
+    [
+      "reservations",
+      "4734976",
+      "3178496"
+    ],
+    [
+      "session_charges",
+      "7880704",
+      "2637824"
+    ],
+    [
+      "session_energy_assessments",
+      "9977856",
+      "0"
+    ],
+    [
+      "session_energy_records",
+      "36257792",
+      "22102016"
+    ],
+    [
+      "station_status_history",
+      "65536",
+      "0"
+    ],
+    [
+      "stations",
+      "65536",
+      "49152"
+    ],
+    [
+      "tariff_versions",
+      "16384",
+      "16384"
+    ],
+    [
+      "tariffs",
+      "16384",
+      "32768"
+    ],
+    [
+      "technicians",
+      "16384",
+      "32768"
+    ],
+    [
+      "users",
+      "425984",
+      "131072"
+    ],
+    [
+      "vehicle_model_connectors",
+      "16384",
+      "16384"
+    ],
+    [
+      "vehicle_models",
+      "16384",
+      "16384"
+    ],
+    [
+      "vehicle_ownerships",
+      "131072",
+      "163840"
+    ],
+    [
+      "vehicles",
+      "131072",
+      "131072"
+    ]
+  ],
+  "allocation_snapshot_after": [
+    [
+      "assessment_anomalies",
+      "212992",
+      "114688"
+    ],
+    [
+      "assessment_readings",
+      "17367040",
+      "8929280"
+    ],
+    [
+      "audit_logs",
+      "142262272",
+      "0"
+    ],
+    [
+      "charging_ports",
+      "98304",
+      "65536"
+    ],
+    [
+      "charging_sessions",
+      "14172160",
+      "13189120"
+    ],
+    [
+      "connector_types",
+      "16384",
+      "16384"
+    ],
+    [
+      "fault_blocks",
+      "294912",
+      "0"
+    ],
+    [
+      "fault_events",
+      "524288",
+      "245760"
+    ],
+    [
+      "maintenance_tasks",
+      "1589248",
+      "540672"
+    ],
+    [
+      "meter_segments",
+      "4734976",
+      "0"
+    ],
+    [
+      "metering_anomalies",
+      "442368",
+      "114688"
+    ],
+    [
+      "operation_requests",
+      "115261440",
+      "0"
+    ],
+    [
+      "operators",
+      "16384",
+      "16384"
+    ],
+    [
+      "payment_methods",
+      "16384",
+      "16384"
+    ],
+    [
+      "payments",
+      "12075008",
+      "11059200"
+    ],
+    [
+      "port_status_history",
+      "163840",
+      "0"
+    ],
+    [
+      "refunds",
+      "311296",
+      "212992"
+    ],
+    [
+      "regions",
+      "16384",
+      "16384"
+    ],
+    [
+      "reservations",
+      "4734976",
+      "3178496"
+    ],
+    [
+      "session_charges",
+      "7880704",
+      "2637824"
+    ],
+    [
+      "session_energy_assessments",
+      "9977856",
+      "0"
+    ],
+    [
+      "session_energy_records",
+      "36257792",
+      "22102016"
+    ],
+    [
+      "station_status_history",
+      "65536",
+      "0"
+    ],
+    [
+      "stations",
+      "65536",
+      "49152"
+    ],
+    [
+      "tariff_versions",
+      "16384",
+      "16384"
+    ],
+    [
+      "tariffs",
+      "16384",
+      "32768"
+    ],
+    [
+      "technicians",
+      "16384",
+      "32768"
+    ],
+    [
+      "users",
+      "425984",
+      "131072"
+    ],
+    [
+      "vehicle_model_connectors",
+      "16384",
+      "16384"
+    ],
+    [
+      "vehicle_models",
+      "16384",
+      "16384"
+    ],
+    [
+      "vehicle_ownerships",
+      "131072",
+      "163840"
+    ],
+    [
+      "vehicles",
+      "131072",
+      "131072"
+    ]
+  ],
+  "native_exit": 0,
+  "errors": []
+}

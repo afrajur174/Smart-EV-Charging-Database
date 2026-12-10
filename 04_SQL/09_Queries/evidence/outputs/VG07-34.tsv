@@ -1,0 +1,11 @@
+region_id	detected_class	faults	linked_tasks	mean_response_minutes
+1	blocking	36	36	2.00
+1	critical	63	0	NULL
+2	blocking	29	29	2.00
+2	critical	62	0	NULL
+3	blocking	35	35	2.00
+3	critical	56	0	NULL
+4	blocking	15	15	2.00
+4	critical	30	0	NULL
+5	blocking	22	22	2.00
+5	critical	42	0	NULL

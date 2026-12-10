@@ -1,0 +1,8 @@
+-> Sort: m.session_id, m.segment_no  (actual time=201..201 rows=134 loops=1)
+    -> Table scan on <temporary>  (actual time=200..201 rows=134 loops=1)
+        -> Aggregate using temporary table  (actual time=200..200 rows=134 loops=1)
+            -> Nested loop inner join  (cost=86270 rows=21228) (actual time=3.1..200 rows=510 loops=1)
+                -> Table scan on m  (cost=19390 rows=191086) (actual time=0.139..67.5 rows=192006 loops=1)
+                -> Filter: ((c.initiated_at >= TIMESTAMP'2025-06-14 16:00:00') and (c.initiated_at < TIMESTAMP'2025-06-15 16:00:00'))  (cost=0.25 rows=0.111) (actual time=610e-6..610e-6 rows=0.00266 loops=192006)
+                    -> Single-row index lookup on c using PRIMARY (session_id=m.session_id)  (cost=0.25 rows=1) (actual time=384e-6..411e-6 rows=1 loops=192006)
+

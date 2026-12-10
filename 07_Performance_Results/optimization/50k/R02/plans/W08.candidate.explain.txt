@@ -1,0 +1,113 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "648368.25"
+    },
+    "ordering_operation": {
+      "using_filesort": false,
+      "grouping_operation": {
+        "using_temporary_table": true,
+        "using_filesort": true,
+        "cost_info": {
+          "sort_cost": "476700.00"
+        },
+        "nested_loop": [
+          {
+            "table": {
+              "table_name": "c",
+              "access_type": "ALL",
+              "rows_examined_per_scan": 47670,
+              "rows_produced_per_join": 47670,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "56.25",
+                "eval_cost": "4767.00",
+                "prefix_cost": "4823.25",
+                "data_read_per_join": "3M"
+              },
+              "used_columns": [
+                "session_id",
+                "amount_cny",
+                "issued_at"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "p",
+              "access_type": "ref",
+              "possible_keys": [
+                "<auto_key0>"
+              ],
+              "key": "<auto_key0>",
+              "used_key_parts": [
+                "charge_session_id"
+              ],
+              "key_length": "8",
+              "ref": [
+                "voltgrid-bench50k.c.session_id"
+              ],
+              "rows_examined_per_scan": 10,
+              "rows_produced_per_join": 476700,
+              "filtered": "100.00",
+              "not_exists": true,
+              "using_index": true,
+              "cost_info": {
+                "read_cost": "119175.00",
+                "eval_cost": "47670.00",
+                "prefix_cost": "171668.25",
+                "data_read_per_join": "7M"
+              },
+              "used_columns": [
+                "charge_session_id"
+              ],
+              "attached_condition": "<if>(found_match(p), (`p`.`charge_session_id` is null), true)",
+              "materialized_from_subquery": {
+                "using_temporary_table": true,
+                "dependent": false,
+                "cacheable": true,
+                "query_block": {
+                  "select_id": 2,
+                  "cost_info": {
+                    "query_cost": "5208.65"
+                  },
+                  "duplicates_removal": {
+                    "using_filesort": false,
+                    "table": {
+                      "table_name": "payments",
+                      "access_type": "index",
+                      "possible_keys": [
+                        "ix_payments_charge_session_id"
+                      ],
+                      "key": "ix_payments_charge_session_id",
+                      "used_key_parts": [
+                        "charge_session_id"
+                      ],
+                      "key_length": "8",
+                      "rows_examined_per_scan": 51204,
+                      "rows_produced_per_join": 5120,
+                      "filtered": "10.00",
+                      "cost_info": {
+                        "read_cost": "4696.61",
+                        "eval_cost": "512.04",
+                        "prefix_cost": "5208.65",
+                        "data_read_per_join": "1000K"
+                      },
+                      "used_columns": [
+                        "payment_id",
+                        "charge_session_id",
+                        "payment_state"
+                      ],
+                      "attached_condition": "(`voltgrid-bench50k`.`payments`.`payment_state` = 'succeeded')"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

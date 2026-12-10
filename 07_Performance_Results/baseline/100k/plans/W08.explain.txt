@@ -1,0 +1,81 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "134625.90"
+    },
+    "ordering_operation": {
+      "using_filesort": false,
+      "grouping_operation": {
+        "using_temporary_table": true,
+        "using_filesort": true,
+        "cost_info": {
+          "sort_cost": "94886.00"
+        },
+        "nested_loop": [
+          {
+            "table": {
+              "table_name": "c",
+              "access_type": "ALL",
+              "rows_examined_per_scan": 94886,
+              "rows_produced_per_join": 94886,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "120.25",
+                "eval_cost": "9488.60",
+                "prefix_cost": "9608.85",
+                "data_read_per_join": "6M"
+              },
+              "used_columns": [
+                "session_id",
+                "amount_cny",
+                "issued_at"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "<subquery2>",
+              "access_type": "eq_ref",
+              "key": "<auto_distinct_key>",
+              "key_length": "9",
+              "ref": [
+                "voltgrid.c.session_id"
+              ],
+              "rows_examined_per_scan": 1,
+              "not_exists": true,
+              "attached_condition": "<if>(is_not_null_compl(<subquery2>), <if>(found_match(<subquery2>), false, true), true)",
+              "materialized_from_subquery": {
+                "using_temporary_table": true,
+                "query_block": {
+                  "table": {
+                    "table_name": "p",
+                    "access_type": "ALL",
+                    "possible_keys": [
+                      "ix_payments_charge_session_id"
+                    ],
+                    "rows_examined_per_scan": 102286,
+                    "rows_produced_per_join": 102286,
+                    "filtered": "100.00",
+                    "cost_info": {
+                      "read_cost": "184.25",
+                      "eval_cost": "10228.60",
+                      "prefix_cost": "10412.85",
+                      "data_read_per_join": "19M"
+                    },
+                    "used_columns": [
+                      "payment_id",
+                      "charge_session_id",
+                      "payment_state"
+                    ],
+                    "attached_condition": "(`voltgrid`.`p`.`payment_state` = 'succeeded')"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

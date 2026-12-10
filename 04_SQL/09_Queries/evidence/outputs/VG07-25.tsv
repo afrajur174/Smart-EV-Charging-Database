@@ -1,0 +1,5 @@
+kind	material	disposition	anomalies
+duplicate_conflict	1	reconciled	985
+late_reading	1	reconciled	983
+missing_interior	1	open	973
+reset	1	open	978

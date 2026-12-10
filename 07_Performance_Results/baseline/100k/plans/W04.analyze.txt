@@ -1,0 +1,12 @@
+-> Group aggregate: count(0), sum(ch.billed_kwh)  (cost=43508 rows=1) (actual time=50.2..213 rows=5 loops=1)
+    -> Nested loop inner join  (cost=38091 rows=54176) (actual time=0.211..211 rows=8049 loops=1)
+        -> Nested loop inner join  (cost=19129 rows=54176) (actual time=0.203..185 rows=8455 loops=1)
+            -> Nested loop inner join  (cost=167 rows=600) (actual time=0.0489..1.36 rows=1000 loops=1)
+                -> Nested loop inner join  (cost=32.1 rows=300) (actual time=0.0442..0.235 rows=300 loops=1)
+                    -> Covering index scan on r using uq_regions_region_code  (cost=0.75 rows=5) (actual time=0.0217..0.0296 rows=5 loops=1)
+                    -> Covering index lookup on s using ix_stations_region_id (region_id=r.region_id)  (cost=1.46 rows=60) (actual time=0.0118..0.0371 rows=60 loops=5)
+                -> Covering index lookup on p using uq_charging_ports_station_id_port_code (station_id=s.station_id)  (cost=0.252 rows=2) (actual time=0.00181..0.00349 rows=3.33 loops=300)
+            -> Filter: ((cast((c.initiated_at + interval 8 hour) as date) >= '2025-07-01') and (cast((c.initiated_at + interval 8 hour) as date) < '2025-08-01'))  (cost=22.6 rows=90.3) (actual time=0.0846..0.184 rows=8.46 loops=1000)
+                -> Index lookup on c using ix_charging_sessions_port_id (port_id=p.port_id)  (cost=22.6 rows=90.3) (actual time=0.0798..0.16 rows=100 loops=1000)
+        -> Single-row index lookup on ch using PRIMARY (session_id=c.session_id)  (cost=0.25 rows=1) (actual time=0.00291..0.00294 rows=0.952 loops=8455)
+

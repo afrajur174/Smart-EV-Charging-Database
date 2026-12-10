@@ -1,0 +1,141 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "3693.26"
+    },
+    "ordering_operation": {
+      "using_filesort": false,
+      "grouping_operation": {
+        "using_temporary_table": true,
+        "using_filesort": true,
+        "nested_loop": [
+          {
+            "table": {
+              "table_name": "c",
+              "access_type": "range",
+              "possible_keys": [
+                "ix_charging_sessions_port_id",
+                "ix_vg09_sessions_initiated"
+              ],
+              "key": "ix_vg09_sessions_initiated",
+              "used_key_parts": [
+                "initiated_at"
+              ],
+              "key_length": "8",
+              "rows_examined_per_scan": 2462,
+              "rows_produced_per_join": 2462,
+              "filtered": "100.00",
+              "index_condition": "((`voltgrid-bench10k`.`c`.`initiated_at` >= TIMESTAMP'2025-03-31 16:00:00') and (`voltgrid-bench10k`.`c`.`initiated_at` < TIMESTAMP'2025-06-30 16:00:00'))",
+              "cost_info": {
+                "read_cost": "861.96",
+                "eval_cost": "246.20",
+                "prefix_cost": "1108.16",
+                "data_read_per_join": "2M"
+              },
+              "used_columns": [
+                "session_id",
+                "port_id",
+                "session_state",
+                "initiated_at",
+                "started_at"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "p",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY",
+                "uq_charging_ports_station_id_port_code"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "port_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "voltgrid-bench10k.c.port_id"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 2462,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "615.50",
+                "eval_cost": "246.20",
+                "prefix_cost": "1969.86",
+                "data_read_per_join": "153K"
+              },
+              "used_columns": [
+                "port_id",
+                "station_id"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "s",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY",
+                "ix_stations_region_id"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "station_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "voltgrid-bench10k.p.station_id"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 2462,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "615.50",
+                "eval_cost": "246.20",
+                "prefix_cost": "2831.56",
+                "data_read_per_join": "1M"
+              },
+              "used_columns": [
+                "station_id",
+                "region_id"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "r",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "region_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "voltgrid-bench10k.s.region_id"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 2462,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "615.50",
+                "eval_cost": "246.20",
+                "prefix_cost": "3693.26",
+                "data_read_per_join": "1019K"
+              },
+              "used_columns": [
+                "region_id",
+                "region_code"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

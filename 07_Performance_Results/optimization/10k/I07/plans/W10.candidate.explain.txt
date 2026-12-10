@@ -1,0 +1,181 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "797.57"
+    },
+    "ordering_operation": {
+      "using_filesort": false,
+      "grouping_operation": {
+        "using_temporary_table": true,
+        "using_filesort": true,
+        "nested_loop": [
+          {
+            "table": {
+              "table_name": "f",
+              "access_type": "range",
+              "possible_keys": [
+                "ix_vg09_fault_detected"
+              ],
+              "key": "ix_vg09_fault_detected",
+              "used_key_parts": [
+                "detected_at"
+              ],
+              "key_length": "8",
+              "rows_examined_per_scan": 171,
+              "rows_produced_per_join": 171,
+              "filtered": "100.00",
+              "index_condition": "((`voltgrid-bench10k`.`f`.`detected_at` >= TIMESTAMP'2025-05-31 16:00:00') and (`voltgrid-bench10k`.`f`.`detected_at` < TIMESTAMP'2025-06-30 16:00:00'))",
+              "cost_info": {
+                "read_cost": "60.11",
+                "eval_cost": "17.10",
+                "prefix_cost": "77.21",
+                "data_read_per_join": "187K"
+              },
+              "used_columns": [
+                "fault_id",
+                "station_id",
+                "port_id",
+                "detected_at",
+                "detected_class"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "fp",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "port_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "voltgrid-bench10k.f.port_id"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 171,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "42.75",
+                "eval_cost": "17.10",
+                "prefix_cost": "137.06",
+                "data_read_per_join": "10K"
+              },
+              "used_columns": [
+                "port_id",
+                "station_id"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "s",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "station_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "func"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 171,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "42.75",
+                "eval_cost": "17.10",
+                "prefix_cost": "196.91",
+                "data_read_per_join": "138K"
+              },
+              "used_columns": [
+                "station_id",
+                "region_id"
+              ],
+              "attached_condition": "(`voltgrid-bench10k`.`s`.`station_id` = coalesce(`voltgrid-bench10k`.`f`.`station_id`,`voltgrid-bench10k`.`fp`.`station_id`))"
+            }
+          },
+          {
+            "table": {
+              "table_name": "m",
+              "access_type": "ref",
+              "possible_keys": [
+                "<auto_key0>"
+              ],
+              "key": "<auto_key0>",
+              "used_key_parts": [
+                "fault_id"
+              ],
+              "key_length": "9",
+              "ref": [
+                "voltgrid-bench10k.f.fault_id"
+              ],
+              "rows_examined_per_scan": 10,
+              "rows_produced_per_join": 1716,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "429.05",
+                "eval_cost": "171.62",
+                "prefix_cost": "797.57",
+                "data_read_per_join": "53K"
+              },
+              "used_columns": [
+                "fault_id",
+                "tasks",
+                "first_start"
+              ],
+              "materialized_from_subquery": {
+                "using_temporary_table": true,
+                "dependent": false,
+                "cacheable": true,
+                "query_block": {
+                  "select_id": 2,
+                  "cost_info": {
+                    "query_cost": "521.05"
+                  },
+                  "grouping_operation": {
+                    "using_filesort": false,
+                    "table": {
+                      "table_name": "maintenance_tasks",
+                      "access_type": "index",
+                      "possible_keys": [
+                        "ix_maintenance_tasks_fault_id"
+                      ],
+                      "key": "ix_maintenance_tasks_fault_id",
+                      "used_key_parts": [
+                        "fault_id"
+                      ],
+                      "key_length": "9",
+                      "rows_examined_per_scan": 4968,
+                      "rows_produced_per_join": 1666,
+                      "filtered": "33.53",
+                      "cost_info": {
+                        "read_cost": "354.45",
+                        "eval_cost": "166.60",
+                        "prefix_cost": "521.05",
+                        "data_read_per_join": "1M"
+                      },
+                      "used_columns": [
+                        "task_id",
+                        "fault_id",
+                        "started_at"
+                      ],
+                      "attached_condition": "(`voltgrid-bench10k`.`maintenance_tasks`.`fault_id` is not null)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

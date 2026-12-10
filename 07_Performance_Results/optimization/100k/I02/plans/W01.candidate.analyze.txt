@@ -1,0 +1,2 @@
+-> Index range scan on charging_sessions using ix_vg09_sessions_port_initiated over (port_id = 1 AND '2025-06-30 16:00:00.000000' <= initiated_at < '2025-12-31 16:00:00.000000'), with index condition: ((charging_sessions.port_id = 1) and (charging_sessions.initiated_at >= TIMESTAMP'2025-06-30 16:00:00') and (charging_sessions.initiated_at < TIMESTAMP'2025-12-31 16:00:00'))  (cost=18.7 rows=41) (actual time=0.181..0.193 rows=41 loops=1)
+

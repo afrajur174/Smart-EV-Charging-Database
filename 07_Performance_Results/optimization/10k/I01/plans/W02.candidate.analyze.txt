@@ -1,0 +1,11 @@
+-> Sort: r.region_code, local_month  (actual time=16.5..16.5 rows=15 loops=1)
+    -> Table scan on <temporary>  (actual time=16.5..16.5 rows=15 loops=1)
+        -> Aggregate using temporary table  (actual time=16.5..16.5 rows=15 loops=1)
+            -> Nested loop inner join  (cost=3693 rows=2462) (actual time=0.52..13.4 rows=2462 loops=1)
+                -> Nested loop inner join  (cost=2832 rows=2462) (actual time=0.515..11.1 rows=2462 loops=1)
+                    -> Nested loop inner join  (cost=1970 rows=2462) (actual time=0.511..8.06 rows=2462 loops=1)
+                        -> Index range scan on c using ix_vg09_sessions_initiated over ('2025-03-31 16:00:00.000000' <= initiated_at < '2025-06-30 16:00:00.000000'), with index condition: ((c.initiated_at >= TIMESTAMP'2025-03-31 16:00:00') and (c.initiated_at < TIMESTAMP'2025-06-30 16:00:00'))  (cost=1108 rows=2462) (actual time=0.5..4.93 rows=2462 loops=1)
+                        -> Single-row index lookup on p using PRIMARY (port_id=c.port_id)  (cost=0.25 rows=1) (actual time=0.00111..0.00114 rows=1 loops=2462)
+                    -> Single-row index lookup on s using PRIMARY (station_id=p.station_id)  (cost=0.25 rows=1) (actual time=0.00107..0.00109 rows=1 loops=2462)
+                -> Single-row index lookup on r using PRIMARY (region_id=s.region_id)  (cost=0.25 rows=1) (actual time=763e-6..787e-6 rows=1 loops=2462)
+

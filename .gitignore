@@ -1,0 +1,46 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.mylogin.cnf
+.my.cnf
+credentials.json
+*.pfx
+*.p12
+id_rsa*
+id_ed25519*
+.npmrc
+
+# Local IDE SQL sessions and Office temporary files
+/.vscode/
+/.idea/
+*.session.sql
+~$*
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Operating system files and logs
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+
+# Large local builds, historical execution evidence and university deliverables
+**/node_modules/
+/05_Data/generated/
+/04_SQL/Execution_Logs/
+/04_SQL/07_Security/Admin_Review/
+/02_Research/Independent_Review/raw/
+/02_Research/Independent_Review/GROUP_PROJECT_PREPARATION.md
+/06_Screenshots/
+/08_Report/
+/09_Final_Submission/
+/Course Report format*.doc
+GROUP_CONTRIBUTIONS.md

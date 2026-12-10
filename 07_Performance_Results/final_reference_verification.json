@@ -1,0 +1,97 @@
+{
+  "status": "PASS",
+  "verified_utc": "2026-12-10T14:58:31.888118+00:00",
+  "exact_row_counts": {
+    "regions": 5,
+    "operators": 1,
+    "connector_types": 3,
+    "users": 5000,
+    "vehicle_models": 30,
+    "payment_methods": 3,
+    "audit_logs": 901565,
+    "operation_requests": 901565,
+    "stations": 300,
+    "vehicle_model_connectors": 45,
+    "vehicles": 2000,
+    "tariffs": 3,
+    "technicians": 100,
+    "charging_ports": 1000,
+    "station_status_history": 450,
+    "vehicle_ownerships": 2200,
+    "tariff_versions": 12,
+    "port_status_history": 1600,
+    "reservations": 40124,
+    "fault_events": 4541,
+    "maintenance_tasks": 5000,
+    "fault_blocks": 4541,
+    "charging_sessions": 100000,
+    "meter_segments": 99006,
+    "session_energy_assessments": 99011,
+    "session_energy_records": 384515,
+    "session_charges": 95106,
+    "metering_anomalies": 3919,
+    "assessment_readings": 384515,
+    "payments": 102839,
+    "assessment_anomalies": 3919,
+    "refunds": 2418
+  },
+  "total_rows": 3145336,
+  "baseline_indexes": 77,
+  "optional_indexes_remaining": 0,
+  "enforced_checks": 176,
+  "phase5_7_table_definition_sha256": "5bd44b4a41b7dc18c381bc6ec14c7c855bfaba215d7f270bc23d86e3fe345e37",
+  "current_table_definition_sha256": "d59bd82062eee20494100994785b40715c3cc300ff0b4aff3787cf8a4e160c46",
+  "automatic_check_literal_representation_changes": {
+    "ck_reservations_terminal": {
+      "table": "reservations",
+      "rows_compared": 40124,
+      "rows_with_changed_truth_value": 0
+    },
+    "ck_fault_events_clearance": {
+      "table": "fault_events",
+      "rows_compared": 4541,
+      "rows_with_changed_truth_value": 0
+    },
+    "ck_charging_sessions_charging_times": {
+      "table": "charging_sessions",
+      "rows_compared": 100000,
+      "rows_with_changed_truth_value": 0
+    },
+    "ck_charging_sessions_fault_state": {
+      "table": "charging_sessions",
+      "rows_compared": 100000,
+      "rows_with_changed_truth_value": 0
+    },
+    "ck_charging_sessions_precharge": {
+      "table": "charging_sessions",
+      "rows_compared": 100000,
+      "rows_with_changed_truth_value": 0
+    },
+    "ck_charging_sessions_terminal": {
+      "table": "charging_sessions",
+      "rows_compared": 100000,
+      "rows_with_changed_truth_value": 0
+    },
+    "ck_payments_outcome_code": {
+      "table": "payments",
+      "rows_compared": 102839,
+      "rows_with_changed_truth_value": 0
+    },
+    "ck_payments_resolution": {
+      "table": "payments",
+      "rows_compared": 102839,
+      "rows_with_changed_truth_value": 0
+    }
+  },
+  "original_report_template_sha256": "72de6b50226a78bc51b30cc5913f0774c3c199e2092cf0f5c486d13ac4a30468",
+  "phase7_validated_outputs": 40,
+  "baseline_measurements_100k": 300,
+  "paired_read_measurements_100k": 720,
+  "completed_physical_baseline_tiers": [
+    "100k"
+  ],
+  "pending_physical_baseline_tiers": [
+    "10k",
+    "50k"
+  ]
+}

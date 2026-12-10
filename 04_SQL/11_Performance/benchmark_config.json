@@ -1,0 +1,174 @@
+{
+  "warmups": 3,
+  "repetitions": 30,
+  "tiers": {
+    "10k": "voltgrid-bench10k",
+    "50k": "voltgrid-bench50k",
+    "100k": "voltgrid"
+  },
+  "workloads": [
+    [
+      "W01",
+      "VG07-17",
+      "Selective port timeline"
+    ],
+    [
+      "W02",
+      "VG07-16",
+      "Regional quarter charging counts"
+    ],
+    [
+      "W03",
+      "VG07-14",
+      "Station booking outcomes"
+    ],
+    [
+      "W04",
+      "VG07-21",
+      "Regional July energy with a local-date expression"
+    ],
+    [
+      "W05",
+      "VG07-22",
+      "Daily cohort metering evidence"
+    ],
+    [
+      "W06",
+      "VG07-26",
+      "Regional issued charges and tariff join"
+    ],
+    [
+      "W07",
+      "VG07-28",
+      "Regional capture and refund reconciliation"
+    ],
+    [
+      "W08",
+      "VG07-29",
+      "Uncaptured charges anti-join"
+    ],
+    [
+      "W09",
+      "VG07-10",
+      "Customer charging history"
+    ],
+    [
+      "W10",
+      "VG07-34",
+      "Fault-to-maintenance cohort"
+    ]
+  ],
+  "indexes": [
+    [
+      "I01",
+      "charging_sessions",
+      "ix_vg09_sessions_initiated",
+      [
+        "initiated_at"
+      ],
+      [
+        "W02",
+        "W05"
+      ],
+      "Single-column range access should reduce rows scanned for a period, especially the one-day meter cohort."
+    ],
+    [
+      "I02",
+      "charging_sessions",
+      "ix_vg09_sessions_port_initiated",
+      [
+        "port_id",
+        "initiated_at"
+      ],
+      [
+        "W01"
+      ],
+      "Equality-first key should narrow the port timeline by date and reduce sorting."
+    ],
+    [
+      "I03",
+      "charging_sessions",
+      "ix_vg09_sessions_initiated_port",
+      [
+        "initiated_at",
+        "port_id"
+      ],
+      [
+        "W01"
+      ],
+      "Date-first ordering narrows the date, while the later port criterion may leave more entries to inspect."
+    ],
+    [
+      "I04",
+      "reservations",
+      "ix_vg09_booking_port_date_state",
+      [
+        "port_id",
+        "booked_from",
+        "booking_state"
+      ],
+      [
+        "W03"
+      ],
+      "Port and date can bound the range, while booking_state can supply the grouped outcome from the key."
+    ],
+    [
+      "I05",
+      "session_charges",
+      "ix_vg09_charge_issued_cover",
+      [
+        "issued_at",
+        "amount_cny",
+        "billed_kwh"
+      ],
+      [
+        "W06"
+      ],
+      "Date first allows a window scan. The secondary key carries the charge operands and implicit session primary key."
+    ],
+    [
+      "I06",
+      "payments",
+      "ix_vg09_payment_state_date_cover",
+      [
+        "payment_state",
+        "resolved_at",
+        "charge_session_id",
+        "requested_amount"
+      ],
+      [
+        "W07"
+      ],
+      "State equality and date range can filter captures through a covering key carrying link and amount."
+    ],
+    [
+      "I07",
+      "fault_events",
+      "ix_vg09_fault_detected",
+      [
+        "detected_at"
+      ],
+      [
+        "W10"
+      ],
+      "A one-month detection predicate could gain range access on a compact secondary key."
+    ]
+  ],
+  "rewrites": [
+    [
+      "R01",
+      "W04",
+      "Use an equivalent half-open UTC range so the time predicate can use an ordered key."
+    ],
+    [
+      "R02",
+      "W08",
+      "Replace the per-charge anti-existence condition with a distinct paid-set anti-join."
+    ],
+    [
+      "R03",
+      "W10",
+      "Restrict maintenance pre-aggregation to the selected fault cohort before the final regional roll-up."
+    ]
+  ]
+}

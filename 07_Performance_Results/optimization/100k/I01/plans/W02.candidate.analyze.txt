@@ -1,0 +1,12 @@
+-> Sort: r.region_code, local_month  (actual time=282..282 rows=15 loops=1)
+    -> Table scan on <temporary>  (actual time=282..282 rows=15 loops=1)
+        -> Aggregate using temporary table  (actual time=282..282 rows=15 loops=1)
+            -> Nested loop inner join  (cost=31811 rows=43309) (actual time=0.193..243 rows=24811 loops=1)
+                -> Nested loop inner join  (cost=209 rows=1000) (actual time=0.0577..3.28 rows=1000 loops=1)
+                    -> Nested loop inner join  (cost=32.8 rows=300) (actual time=0.0512..0.514 rows=300 loops=1)
+                        -> Covering index scan on r using uq_regions_region_code  (cost=1.5 rows=5) (actual time=0.0272..0.0415 rows=5 loops=1)
+                        -> Covering index lookup on s using ix_stations_region_id (region_id=r.region_id)  (cost=1.46 rows=60) (actual time=0.0145..0.0865 rows=60 loops=5)
+                    -> Covering index lookup on p using uq_charging_ports_station_id_port_code (station_id=s.station_id)  (cost=0.254 rows=3.33) (actual time=0.00491..0.00868 rows=3.33 loops=300)
+                -> Filter: ((c.initiated_at >= TIMESTAMP'2025-03-31 16:00:00') and (c.initiated_at < TIMESTAMP'2025-06-30 16:00:00'))  (cost=22.6 rows=43.3) (actual time=0.104..0.237 rows=24.8 loops=1000)
+                    -> Index lookup on c using ix_charging_sessions_port_id (port_id=p.port_id)  (cost=22.6 rows=90.3) (actual time=0.102..0.223 rows=100 loops=1000)
+

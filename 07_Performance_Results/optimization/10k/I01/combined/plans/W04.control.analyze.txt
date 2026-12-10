@@ -1,0 +1,16 @@
+-> Sort: r.region_code  (actual time=25.3..25.3 rows=5 loops=1)
+    -> Table scan on <temporary>  (actual time=25.3..25.3 rows=5 loops=1)
+        -> Aggregate using temporary table  (actual time=25.3..25.3 rows=5 loops=1)
+            -> Nested loop inner join  (cost=6259 rows=10013) (actual time=0.189..24.6 rows=751 loops=1)
+                -> Nested loop inner join  (cost=4757 rows=10013) (actual time=0.177..22.4 rows=793 loops=1)
+                    -> Nested loop inner join  (cost=1252 rows=1000) (actual time=0.106..3.19 rows=1000 loops=1)
+                        -> Inner hash join (no condition)  (cost=502 rows=5000) (actual time=0.0909..0.779 rows=5000 loops=1)
+                            -> Covering index scan on p using uq_charging_ports_station_id_port_code  (cost=20.3 rows=1000) (actual time=0.0566..0.306 rows=1000 loops=1)
+                            -> Hash
+                                -> Covering index scan on r using uq_regions_region_code  (cost=0.75 rows=5) (actual time=0.0207..0.0245 rows=5 loops=1)
+                        -> Filter: (s.region_id = r.region_id)  (cost=0.05 rows=0.2) (actual time=380e-6..396e-6 rows=0.2 loops=5000)
+                            -> Single-row index lookup on s using PRIMARY (station_id=p.station_id)  (cost=0.05 rows=1) (actual time=207e-6..234e-6 rows=1 loops=5000)
+                    -> Filter: ((cast((c.initiated_at + interval 8 hour) as date) >= '2025-07-01') and (cast((c.initiated_at + interval 8 hour) as date) < '2025-08-01'))  (cost=2.5 rows=10) (actual time=0.016..0.0191 rows=0.793 loops=1000)
+                        -> Index lookup on c using ix_charging_sessions_port_id (port_id=p.port_id)  (cost=2.5 rows=10) (actual time=0.0123..0.0165 rows=10 loops=1000)
+                -> Single-row index lookup on ch using PRIMARY (session_id=c.session_id)  (cost=0.05 rows=1) (actual time=0.00251..0.00254 rows=0.947 loops=793)
+
