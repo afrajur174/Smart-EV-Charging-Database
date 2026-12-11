@@ -18,8 +18,8 @@
 | 7. Advanced SQL and analytics | Completed on 2026-12-10 CST using the approved live reference data. | 40 validated queries and full native output across eight categories. [Completion report](../04_SQL/09_Queries/PHASE_7_COMPLETION_REPORT.md) |
 | 8. Baseline performance experiments | Completed on 2026-12-10 CST across physical 10k, 50k and 100k tiers. | 900 measured executions, matched workload results, 60 plans and scalability analysis. [Baseline report](../07_Performance_Results/PHASE_8_BASELINE_REPORT.md) |
 | 9. Performance optimization | Completed on 2026-12-10 CST. Retained one optional index and an equivalent maintenance query rewrite. | 36 paired read comparisons, 21 allocation estimates, write probe, and 78 verified reference indexes. [Optimization report](../07_Performance_Results/PHASE_9_OPTIMIZATION_REPORT.md) |
-| 10. Academic report | Completed on 2026-12-11 CST. Verified the template, numerical claims, three required screenshots and final render. | Matching 26-page Word and PDF, checked references and figures, evidence matrix, and staged database companion. [Completion report](../08_Report/PHASE_10_COMPLETION_REPORT.md) |
-| 11. Final hand-in preparation | Automated preparation complete on 2026-12-11 CST. The empty-schema restoration passed, and the report and package were refreshed. Group details, any approved GitHub actions and actual hand-in remain. | Checked Word, PDF, electronic database and package checksums, with administrator and independent developer restoration evidence. [Phase 11 status](../09_Final_Submission/PHASE_11_STATUS_REPORT.md) |
+| 10. Academic report | Completed on 2026-12-11 CST. Verified the template, numerical claims, three required screenshots and final render. | Matching 26-page Word and PDF, checked references and figures, evidence matrix, and staged database companion. Completion report (project records) |
+| 11. Final hand-in preparation | The restore, academic report and university package were verified. The team uses a single private GitHub repository. | [Shared repository and publication report](../GITHUB_COMPLETION_REPORT.md) |
 
 ## Development workflow
 

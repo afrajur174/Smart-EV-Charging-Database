@@ -2,7 +2,9 @@
 
 VoltGrid is an undergraduate database systems project for a simulated electric vehicle charging network. It models the operational path from vehicle ownership and reservations through charging, metering, billing, payments and maintenance. It also measures how equivalent MySQL queries perform at three physical data sizes.
 
-SOYKOT AFRAJUR RAHMAN and FETH AYOUB share academic credit equally at 50% each. [Contributors](CONTRIBUTORS.md)
+SOYKOT AFRAJUR RAHMAN (`afrajur174`) and FETH AYOUB (`A8youn`) each have 50% agreed academic credit. [Contributors](CONTRIBUTORS.md)
+
+VoltGrid uses one private repository owned by `afrajur174`. After accepting the owner’s invitation, either member can work on a branch and open a pull request into `main`. Each member uses their own GitHub account and records the work they performed. [Repository](https://github.com/afrajur174/Smart-EV-Charging-Database) [Collaboration and publication report](GITHUB_COMPLETION_REPORT.md)
 
 **Academic title**  
 Design, Implementation and Performance Optimization of a Smart EV Charging Network Management Database Based on MySQL.
@@ -55,11 +57,10 @@ The study represents one computer, one MySQL patch version, one benchmark client
 | Directory | Purpose |
 | --- | --- |
 | `01_Project_Planning/` | Scope, roadmap, status, environment and decisions |
-| `02_Research/` | Verified literature and source notes |
 | `03_Database_Design/` | Conceptual and logical models, normalization and implementation plan |
 | `04_SQL/` | Schema, guarded procedures, security, triggers, validation and analytical queries |
 | `05_Data/` | Deterministic Python generator and dataset validation |
 | `07_Performance_Results/` | Benchmark methodology, measurements and analysis |
-| `08_Report/` and `09_Final_Submission/` | Private academic report and university hand-in |
+| `docs/` | Restoration, reproducibility and technical figures |
 
 Start with the [project specification](01_Project_Planning/PROJECT_SPECIFICATION.md), [roadmap](01_Project_Planning/DEVELOPMENT_ROADMAP.md), and [status](01_Project_Planning/PROJECT_STATUS.md).
