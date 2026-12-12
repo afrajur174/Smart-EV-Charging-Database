@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "04_SQL/09_Queries"))
 from run_analytics import EVIDENCE, source, validate
 from load_dataset import IDENTITY, TARGET, Session, SCHEMA, client_args, client_env, rows_now
 
-RESULTS = ROOT / "07_Performance_Results"
+RESULTS = Path(os.environ.get("VOLTGRID_RESULTS", ROOT / "07_Performance_Results"))
 CONFIG = json.loads((HERE / "benchmark_config.json").read_text(encoding="utf-8"))
 WORKLOADS = {row[0]: row[1:] for row in CONFIG["workloads"]}
 METADATA = """SELECT table_name,index_name,non_unique,seq_in_index,column_name,collation,sub_part,index_type,is_visible

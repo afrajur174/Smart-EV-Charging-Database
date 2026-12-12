@@ -1,7 +1,7 @@
 """Install the one retained VoltGrid index after all physical comparisons pass."""
 
 from datetime import datetime, timezone
-from hashlib import sha256
+from verify_reference import checked_template
 
 from benchmark import ROOT, RESULTS, WORKLOADS, SCHEMA, Session, ensure, dump, grab_inventory
 from benchmark import identity, plans, query_for, relative_counts, result_hash, rewritten, quote
@@ -84,9 +84,7 @@ def main():
     ensure(before_state["status"]=="PASS" and before_state["baseline_indexes"]==77
            and before_state["optional_indexes_remaining"]==0,"Pre-deployment reference evidence is missing.")
     approved_impl = read(ROOT/"04_SQL/12_Export/FINAL_IMPLEMENTATION_MANIFEST.json")
-    template, = ROOT.glob("*.doc")
-    template_hash = sha256(template.read_bytes()).hexdigest()
-    ensure(template_hash==approved_impl["course_template_sha256"],"Original university template hash differs.")
+    template_hash = checked_template(approved_impl)
     session = Session()
     created = False
     verified = False

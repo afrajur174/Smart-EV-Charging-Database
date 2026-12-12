@@ -6,7 +6,7 @@ import json
 
 from benchmark import CONFIG, ROOT, RESULTS, SCHEMA, Session, check_expected_tier, dump, ensure, grab_inventory, identity, quote
 from dataset_validation import distributions
-from verify_reference import predicates
+from verify_reference import checked_ddl, predicates
 
 
 def verify(tier, post_experiment=False):
@@ -16,9 +16,7 @@ def verify(tier, post_experiment=False):
            and len(restoration["checks"]) == 80 and not any(restoration["checks"].values()),
            "The physical tier has no accepted restore.")
     impl = json.loads((ROOT / "04_SQL/12_Export/FINAL_IMPLEMENTATION_MANIFEST.json").read_text(encoding="utf-8"))
-    original = (ROOT / impl["verification_folder"] / "after-show-create-tables.txt").read_bytes()
-    original = original.replace(b"\r\r\n", b"\r\n")
-    ensure(sha256(original).hexdigest() == impl["table_definition_sha256"], "The archived DDL changed.")
+    historical, source = checked_ddl(impl)
     baseline = json.loads((RESULTS / "baseline/100k/inventory.json").read_text(encoding="utf-8"))
     reference = json.loads((ROOT / "05_Data/generated" / tier / "manifest.json").read_text(encoding="utf-8"))
     session = Session()
@@ -31,13 +29,12 @@ def verify(tier, post_experiment=False):
         native = []
         for table in SCHEMA:
             native.extend(session.query(f"SHOW CREATE TABLE {quote(table)}"))
-        historical = original.decode("utf-8")
         exact_ddl = native == historical.splitlines()
         check_rendering = {}
         if post_experiment:
             check_rendering = predicates(historical, "\n".join(native), session)
         else:
-            ensure(exact_ddl, "The restored native table DDL differs from the Phase 5.7 baseline.")
+            ensure(exact_ddl, "The restored native table DDL differs from the selected schema snapshot.")
         data = {section: [row.split("\t") for row in session.query(sql)]
                 for section, sql in distributions().items()}
         regions = {code: (int(sites), int(ports)) for code, sites, ports, _ in data["regions"]}
@@ -56,7 +53,8 @@ def verify(tier, post_experiment=False):
     ensure(not code and not session.errors, "Verification session failed.")
     suffix = "-post-experiment.json" if post_experiment else "-verified.json"
     dump(folder / (tier + suffix), {"status": "PASS", "schema": CONFIG["tiers"][tier], **checked,
-         "original_definition_sha256": impl["table_definition_sha256"], "native_ddl_lines_match": exact_ddl,
+         "definition_source": source, "original_definition_sha256": sha256(historical.encode()).hexdigest(),
+         "native_ddl_lines_match": exact_ddl,
          "verified_check_rendering_changes": check_rendering,
          "indexes_match": 77, "checks_passed_at_restore": 80, "distributions": data, "storage": inventory["storage"]})
     print(f"{tier} verified table definitions, all 77 indexes and distributions.")
