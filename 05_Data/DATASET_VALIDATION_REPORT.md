@@ -1,6 +1,6 @@
 # VoltGrid Phase 6 dataset validation
 
-**PASS, 2026-12-10 CST.** All 80 SQL checks returned zero violations on the pilot and full dataset. The full load also matched all 32 exact table counts, the five approved station and port distributions, the configured technician allocations and the reference minimums. A separate connection verified the retained counts after commit. [Native load evidence](generated/100k/load_commit.json) [Pilot evidence](generated/pilot/load_pilot.json) [Post-commit baseline](generated/100k/post_commit_baseline.json)
+**PASS, 2026-12-10 CST.** All 80 SQL checks returned zero violations on the pilot and full dataset. The full load also matched all 32 exact table counts, the five approved station and port distributions, the configured technician allocations and the reference minimums. A separate connection verified the retained counts after commit. Native load evidence (local file) Pilot evidence (local file) Post-commit baseline (local file)
 
 ## Integrity coverage
 
@@ -19,7 +19,7 @@ The load ran on MySQL 8.0.46 with FK and unique checks enabled and all ten UPDAT
 
 ## Exact retained counts and allocated storage
 
-SQL and gzip columns measure the generated INSERT streams. InnoDB columns report approximate live allocated lengths. The clustered data length includes primary-index storage. [Archive manifest](generated/100k/manifest.json) [Live storage snapshot](generated/100k/storage_footprint.json)
+SQL and gzip columns measure the generated INSERT streams. InnoDB columns report approximate live allocated lengths. The clustered data length includes primary-index storage. Archive manifest (local file) Live storage snapshot (local file)
 
 | Base table | Rows | SQL bytes | Gzip bytes | InnoDB data bytes | InnoDB secondary-index bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |

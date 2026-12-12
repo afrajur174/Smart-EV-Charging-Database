@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 import gzip
 import json
+import os
 from pathlib import Path
 from queue import Empty, Queue
 import re
@@ -22,14 +23,25 @@ from cases import SCHEMA
 from run_tests import COUNTS, client_args, client_env, require_ok, rows_now
 
 
-TARGET = "voltgrid_dev@localhost\tvoltgrid\tde866ec0-dcf2-11f1-bc94-244bfe65e2e5\t3306\t8.0.46\t1\t1\t1"
+# Identity guard. The defaults describe the reviewed reference deployment; every
+# value is environment configurable so an authorised host can verify its own
+# account, schema, server UUID, port and build without editing this file.
+TARGET = "\t".join((
+    os.environ.get("VOLTGRID_LOGIN_ACCOUNT", "voltgrid_dev@localhost"),
+    os.environ.get("VOLTGRID_DATABASE", "voltgrid"),
+    os.environ.get("VOLTGRID_SERVER_UUID", "de866ec0-dcf2-11f1-bc94-244bfe65e2e5"),
+    os.environ.get("VOLTGRID_PORT", "3306"),
+    os.environ.get("VOLTGRID_SERVER_VERSION", "8.0.46"),
+    "1", "1", "1",
+))
+OWNER_ACCOUNT = os.environ.get("VOLTGRID_OWNER_ACCOUNT", "vg55_owner@localhost")
 IDENTITY = ("SELECT CURRENT_USER(),DATABASE(),@@GLOBAL.server_uuid,@@port,VERSION(),"
             "@@SESSION.foreign_key_checks,@@SESSION.unique_checks,@@SESSION.autocommit;")
 GUARDS = """SELECT CONCAT(TRIGGER_NAME,':',ACTION_TIMING,':',EVENT_MANIPULATION,':',EVENT_OBJECT_TABLE,':',DEFINER)
 FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='voltgrid' ORDER BY TRIGGER_NAME;"""
 GUARD_TABLES = {"audit_logs":"audit_logs","session_charges":"session_charges","meter_readings":"session_energy_records",
                 "tariff_versions":"tariff_versions","receipts":"operation_requests"}
-EXPECTED_GUARDS = sorted(f"vg55_b{short}_{name}:BEFORE:{operation}:{table}:vg55_owner@localhost"
+EXPECTED_GUARDS = sorted(f"vg55_b{short}_{name}:BEFORE:{operation}:{table}:{OWNER_ACCOUNT}"
     for name,table in GUARD_TABLES.items() for short,operation in (("u","UPDATE"),("d","DELETE")))
 
 
@@ -160,6 +172,9 @@ def validate(session,manifest,evidence):
 
 
 def verify_schema():
+    # The inserts and metadata queries use the literal schema name.
+    check(os.environ.get("VOLTGRID_DATABASE", "voltgrid") == "voltgrid",
+          "Load only into the voltgrid schema on an isolated MySQL instance.")
     check(require_ok(IDENTITY).strip()==TARGET, "Database identity or connection integrity settings differ.")
     check(require_ok(GUARDS).splitlines()==EXPECTED_GUARDS,"The installed history guard inventory differs.")
     counts = require_ok("""SELECT COUNT(*),SUM(ENGINE='InnoDB') FROM information_schema.TABLES

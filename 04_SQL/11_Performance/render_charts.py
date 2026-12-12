@@ -1,13 +1,14 @@
 """Render publication PNGs directly from the captured benchmark CSV files."""
 
 import csv
+import os
 from pathlib import Path
 import math
 
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT=Path(__file__).resolve().parents[2]
-RESULTS=ROOT/"07_Performance_Results"
+RESULTS = Path(os.environ.get("VOLTGRID_RESULTS", ROOT / "07_Performance_Results"))
 CHARTS=RESULTS/"charts"
 INK="#172b40"
 MUTED="#4a6376"

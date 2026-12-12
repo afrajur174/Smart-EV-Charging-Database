@@ -19,6 +19,15 @@ from cases import FIXTURES, ROOT, RULES, SCHEMA, all_cases, insert, qualified
 HERE = Path(__file__).resolve().parent
 LOGS = ROOT / "04_SQL" / "Execution_Logs"
 VERIFIERS = ROOT / "04_SQL" / "10_Testing"
+
+# Connection settings are environment configurable so the suite can run on any
+# authorised host. The defaults match the reviewed reference deployment.
+LOGIN_PATH = os.environ.get("VOLTGRID_LOGIN_PATH", "voltgrid")
+HOST = os.environ.get("VOLTGRID_HOST", "127.0.0.1")
+PORT = os.environ.get("VOLTGRID_PORT", "3306")
+DB_USER = os.environ.get("VOLTGRID_USER", "voltgrid_dev")
+DATABASE = os.environ.get("VOLTGRID_DATABASE", "voltgrid")
+CHARSET = os.environ.get("VOLTGRID_CHARSET", "utf8mb4")
 TIMEZONE = "SET SESSION time_zone = '+00:00';\n"
 START = TIMEZONE + "START TRANSACTION;\n"
 IDENTITY = "SELECT VERSION(), CURRENT_USER(), DATABASE(), @@port, @@SESSION.foreign_key_checks, " \
@@ -37,19 +46,27 @@ def utc():
 
 
 def executable():
-    path = shutil.which("mysql.exe")
-    if path:
-        return path
-    path = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "MySQL" / "MySQL Server 8.0" / "bin" / "mysql.exe"
-    if not path.is_file():
-        raise RuntimeError("The approved MySQL CLI is unavailable.")
-    return str(path)
+    explicit = os.environ.get("VOLTGRID_MYSQL")
+    if explicit:
+        if not Path(explicit).is_file():
+            raise RuntimeError(f"VOLTGRID_MYSQL does not point to an existing file: {explicit}")
+        return explicit
+    for name in ("mysql.exe", "mysql"):
+        path = shutil.which(name)
+        if path:
+            return path
+    for variable in ("ProgramFiles", "ProgramFiles(x86)"):
+        root = Path(os.environ.get(variable, r"C:\Program Files")) / "MySQL"
+        for candidate in sorted(root.glob("MySQL Server */bin/mysql.exe")) + sorted(root.glob("*/bin/mysql.exe")):
+            if candidate.is_file():
+                return str(candidate)
+    raise RuntimeError("The approved MySQL CLI is unavailable. Set VOLTGRID_MYSQL to its full path.")
 
 
 def client_args(*, xml=False):
-    return [executable(), "--no-defaults", "--login-path=voltgrid", "--protocol=TCP",
-            "--host=127.0.0.1", "--port=3306", "--user=voltgrid_dev", "--database=voltgrid",
-            "--default-character-set=utf8mb4", "--connect-timeout=5", "--skip-reconnect",
+    return [executable(), "--no-defaults", f"--login-path={LOGIN_PATH}", "--protocol=TCP",
+            f"--host={HOST}", f"--port={PORT}", f"--user={DB_USER}", f"--database={DATABASE}",
+            f"--default-character-set={CHARSET}", "--connect-timeout=5", "--skip-reconnect",
             "--binary-mode", "--local-infile=0",
             *(["--xml"] if xml else ["--batch", "--raw", "--skip-column-names"])]
 
@@ -87,50 +104,80 @@ def read_xml(out):
 
 
 def metadata(folder, label, *, expected_objects=()):
+    paths = sorted(VERIFIERS.glob("00[0-5]_*.sql"))
+    prefixes = [path.name[:3] for path in paths]
+    missing = [f"{i:03}" for i in range(6) if f"{i:03}" not in prefixes]
+    if missing:
+        raise RuntimeError("Missing metadata verifier scripts for " + ", ".join(missing))
+    if len(prefixes) != len(set(prefixes)):
+        raise RuntimeError("Duplicate metadata verifier prefix in " + str(VERIFIERS))
+
     result = {}
-    approved_views = sorted(name for kind,name in expected_objects if kind == "VIEW")
-    if any(not re.fullmatch(r"[a-zA-Z_][a-zA-Z_0-9]*",name) for name in approved_views):
-        raise RuntimeError("Invalid approved view identifier.")
-    for path in sorted(VERIFIERS.glob("00[0-5]_*.sql")):
+    for path in paths:
         sql = path.read_text(encoding="utf-8")
-        if approved_views and path.name[:3] in {"000","001","002"}:
-            # These queries verify base inventory. The exact view allowlist is
-            # still matched by 005, along with the other reviewed objects.
-            view_names = ", ".join("'" + name + "'" for name in approved_views)
-            sql, scopes = re.subn(
-                r"(FROM INFORMATION_SCHEMA\.(?:TABLES|COLUMNS)\n"
-                r"    WHERE CAST\(TABLE_SCHEMA AS BINARY\) = CAST\('voltgrid' AS BINARY\))",
-                lambda match: match[1] + f"\n      AND TABLE_NAME NOT IN ({view_names})",
-                sql,
-            )
-            if scopes != (2 if path.name.startswith("000") else 1):
-                raise RuntimeError("Unexpected inventory query shape for approved views.")
-        if path.name.startswith("000"):
-            sql, modified = re.subn(r"(?m)^    SELECT 1$", "    SELECT 9", sql)
-            if modified != 1:
-                raise RuntimeError("Unexpected dependency-layer selector.")
         code, out, err = invoke(TIMEZONE + "START TRANSACTION READ ONLY;\n" + sql, xml=True)
-        (folder / f"{label}-{path.stem}.xml").write_text(out,encoding="utf-8")
-        (folder / f"{label}-{path.stem}.stderr.txt").write_text(err,encoding="utf-8")
+        (folder / f"{label}-{path.stem}.xml").write_text(out, encoding="utf-8")
+        (folder / f"{label}-{path.stem}.stderr.txt").write_text(err, encoding="utf-8")
         if code or err:
             raise RuntimeError(f"Metadata verifier failed: {path.name} ({code}): {err}")
         result[path.name[:3]] = read_xml(out)
-    layer = result["000"][0][0]
+
     expected = {
-        "completed_layer":"9","layer_status":"PASS","actual_tables":"32","actual_columns":"199",
-        "primary_keys":"32","alternate_unique_keys":"16","fulfillment_unique_keys":"1",
-        "foreign_keys":"43","check_constraints":"176","enforced_checks":"176","integrity_indexes":"77",
+        "base_tables": "32", "indexes_total": "77", "primary_keys": "32",
+        "unique_keys": "17", "foreign_keys": "43", "enforced_checks": "176",
     }
-    if any(layer.get(key) != value for key,value in expected.items()):
-        raise RuntimeError(f"Layer 9 differs from the expected baseline: {layer}")
-    observed_objects = sorted((row["object_kind"],row["object_name"]) for row in result["005"][3])
-    if (result["001"][0][0]["schema_status"] != "OK" or result["001"][1] or result["002"][0] or
-        any(result["003"]) or len(result["004"][0]) != 176 or
-        any(x["finding"] != "REVIEW_CLAUSES" for x in result["004"][0]) or result["004"][1] or
-        observed_objects != sorted(expected_objects)):
-        raise RuntimeError("A detailed metadata discrepancy was found. Inspect the XML evidence.")
-    # 005 contains identity and grants. The caller compares stable table metadata below.
-    return {key:value for key,value in result.items() if key != "005"}
+    if result["000"] != [[expected]]:
+        raise RuntimeError(f"Unexpected baseline inventory: {result['000']}")
+
+    tables, = result["001"]
+    columns, = result["002"]
+    keys, references = result["003"]
+    checks, = result["004"]
+    objects, = result["005"]
+    collation = "utf8mb4_0900_ai_ci"
+    actual_tables = {(r["tbl"], r["storage_engine"], r["collation_name"], r["schema_collation"]) for r in tables}
+    if actual_tables != {(name, "InnoDB", collation, collation) for name in SCHEMA}:
+        raise RuntimeError("Unexpected table name, storage engine or collation.")
+
+    expected_columns = set()
+    expected_keys = set()
+    expected_refs = set()
+    expected_checks = set()
+    for name, table in SCHEMA.items():
+        for pos, (column, declaration) in enumerate(table.columns.items(), 1):
+            sql_type = re.split(r" CHARACTER SET | NOT NULL| NULL", declaration, maxsplit=1)[0]
+            nullable = "NO" if " NOT NULL" in declaration else "YES"
+            expected_columns.add((name, column, pos, sql_type, nullable))
+        expected_keys.add((name, "PRIMARY", ",".join(table.primary)))
+        for key, fields in table.unique.items():
+            expected_keys.add((name, key, ",".join(fields)))
+        for fk in table.foreign:
+            pairs = zip(fk.columns, fk.parent_columns, strict=True)
+            for pos, (column, parent_column) in enumerate(pairs, 1):
+                expected_refs.add((name, fk.name, column, pos, fk.parent, parent_column))
+        expected_checks.update((name, check) for check in table.checks)
+
+    actual_columns = {(r["tbl"], r["col"], int(r["position_no"]), r["sql_type"], r["nullable"]) for r in columns}
+    if actual_columns != expected_columns:
+        raise RuntimeError("Column order, type or nullability differs from the table files.")
+    if {(r["tbl"], r["idx"], r["key_columns"]) for r in keys} != expected_keys:
+        raise RuntimeError("Primary or unique key definitions differ from the table files.")
+    actual_refs = {
+        (r["tbl"], r["fk"], r["col"], int(r["position_no"]), r["parent_tbl"], r["parent_col"])
+        for r in references
+    }
+    if actual_refs != expected_refs or any(
+        r["local_parent"] != "1" or r["on_update_rule"] != "RESTRICT" or r["on_delete_rule"] != "RESTRICT"
+        for r in references
+    ):
+        raise RuntimeError("Foreign key targets or restriction rules differ from the table files.")
+    if {(r["tbl"], r["check_name"]) for r in checks} != expected_checks or any(
+        r["active"] != "YES" or not r["expression_text"] for r in checks
+    ):
+        raise RuntimeError("Expected all named CHECK constraints to be present and enforced.")
+    if sorted((r["object_kind"], r["object_name"]) for r in objects) != sorted(expected_objects):
+        raise RuntimeError("Unexpected routines, events, views or triggers for this test stage.")
+    return result
 
 
 def snapshot(folder, label):
@@ -149,8 +196,14 @@ def snapshot(folder, label):
 
 def confirm_identity():
     session = require_ok(IDENTITY).splitlines()[0].split("\t")
-    if session[:5] != ["8.0.46","voltgrid_dev@localhost","voltgrid","3306","1"]:
+    expected = [os.environ.get("VOLTGRID_SERVER_VERSION", "8.0.46"),
+                os.environ.get("VOLTGRID_LOGIN_ACCOUNT", "voltgrid_dev@localhost"), DATABASE, PORT, "1"]
+    if DATABASE != "voltgrid" or session[:5] != expected:
         raise RuntimeError(f"Wrong server, account, database, port or FK settings: {session[:5]}")
+    if require_ok("SELECT @@GLOBAL.server_uuid;").strip() != os.environ.get(
+        "VOLTGRID_SERVER_UUID", "de866ec0-dcf2-11f1-bc94-244bfe65e2e5"
+    ):
+        raise RuntimeError("Unexpected MySQL server UUID.")
     if not set(session[5].split(",")) & {"STRICT_TRANS_TABLES","STRICT_ALL_TABLES"}:
         raise RuntimeError("Strict SQL mode is required for the prepared precision probes.")
     return session

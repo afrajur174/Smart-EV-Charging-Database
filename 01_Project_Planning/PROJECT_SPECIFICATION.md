@@ -24,4 +24,4 @@
 - Represent idempotent payment attempts, definitive failures, reconciliation and full or partial refunds. Preserve issued charges. Refunds lower net revenue without automatically reopening a paid charge.
 - Consider views, CTEs and window functions for reporting. Assess normal forms and document any deliberate trade-offs.
 - Compare the integrity-index baseline with optional indexes on fixed data. The benchmark plan includes reproducible workloads and a proposed 10% practical improvement threshold. Confirm feasibility and measurement setup before experiments.
-- The [Phase 3.1 decision review](../03_Database_Design/DESIGN_REVIEW.md) records approved operating policies and remaining design choices.
+- The [requirements map](../03_Database_Design/REQUIREMENTS_TRACEABILITY.md) records approved operating policies and remaining design choices.

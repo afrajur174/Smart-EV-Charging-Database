@@ -1,66 +1,36 @@
 # VoltGrid
 
-VoltGrid is an undergraduate database systems project for a simulated electric vehicle charging network. It models the operational path from vehicle ownership and reservations through charging, metering, billing, payments and maintenance. It also measures how equivalent MySQL queries perform at three physical data sizes.
+VoltGrid is a MySQL database for a simulated EV charging network. We designed it around one question. When a driver pays for a charge, can we trace the amount back to the session, meter readings and price in effect at the time?
 
-SOYKOT AFRAJUR RAHMAN (`afrajur174`) and FETH AYOUB (`A8youn`) each have 50% agreed academic credit. [Contributors](CONTRIBUTORS.md)
+We developed the idea and the database together. [FETH AYOUB and SOYKOT AFRAJUR RAHMAN](CONTRIBUTORS.md) share academic credit equally.
 
-VoltGrid uses one private repository owned by `afrajur174`. After accepting the owner’s invitation, either member can work on a branch and open a pull request into `main`. Each member uses their own GitHub account and records the work they performed. [Repository](https://github.com/afrajur174/Smart-EV-Charging-Database) [Collaboration and publication report](GITHUB_COMPLETION_REPORT.md)
+## Follow a charge
 
-**Academic title**  
-Design, Implementation and Performance Optimization of a Smart EV Charging Network Management Database Based on MySQL.
+1. A driver books a compatible port or starts a session directly. The session records the vehicle ownership and tariff version that apply at that time.
+2. The meter sends readings. An assessment links the readings used to calculate the delivered energy.
+3. The system can issue one charge per session. Payment attempts and refunds have their own records, so a retry preserves the earlier attempt.
 
-## Architecture and implementation
+The reference data covers five regions, 300 stations and 1,000 ports. Of 100,000 session attempts, 98,028 started charging and 95,106 received a charge. [Explore all 40 queries](04_SQL/09_Queries/ANALYTICAL_QUERY_CATALOG.md)
 
-The schema separates infrastructure, ownership history, charging and metering evidence, finance, service and audit records. InnoDB foreign keys and enforced CHECK constraints protect declarative rules. Procedures coordinate state changes with transactions, row locks and request receipts. Triggers protect selected history, and restricted roles demonstrate scoped gateway and view access. [Logical design](03_Database_Design/LOGICAL_DATABASE_SCHEMA.md) [Transaction design](03_Database_Design/TRANSACTION_DESIGN.md) [Security architecture](04_SQL/07_Security/SECURITY_ARCHITECTURE.md)
+## Run the project
 
-| Component | Reference deployment |
-| --- | --- |
-| Database | MySQL Community Server 8.0.46 with InnoDB |
-| Tables and columns | 32 and 199 |
-| Foreign keys and enforced CHECKs | 43 and 176 |
-| Procedures, triggers and views | 41, 10 and 2 |
-| Indexes | 77 integrity indexes and one optional metering index |
-| Synthetic rows and charging sessions | 3,145,336 and 100,000 |
-| Meter readings | 384,515 |
-| Validated analytical queries | 40 |
+Start with the [restore guide](docs/RESTORE.md) on a separate MySQL instance. Run the [schema tests](04_SQL/10_Testing/Phase_5_3/run_tests.py) on empty tables before you install routines or load data. The [SQL guide](04_SQL/README.md) explains the order.
 
-The project uses Python for generation, validation and experiments and the native MySQL CLI for SQL. Windows PowerShell was used on the measured host. The SQL is organized into nine table dependency layers and separate routine, trigger, security and query files. [SQL workflow](04_SQL/README.md) [Final implementation manifest](04_SQL/12_Export/FINAL_IMPLEMENTATION_MANIFEST.json)
+**Try it in Workbench.** Open [demo.sql](04_SQL/11_Performance/demo.sql) on the loaded database. The second result shows how the first five bills were calculated. Session 1 used 33.379 kWh at 1.25 CNY per kWh, which rounds to 41.72 CNY.
 
-## Setup and data
+Run the offline checks from the project root.
 
-Use a separately authorized empty MySQL target, a schema-scoped developer and native MySQL authentication. The 100k archive passed an empty-schema rehearsal on MySQL 8.0.46. It restored 3,145,336 rows, 41 procedures, ten triggers, two views and 78 indexes. All 80 integrity checks and five regional reconciliation rows matched. [Restore guide](docs/RESTORE.md)
-
-Use the project’s Python 3.15 workflow from the repository root to reproduce the synthetic tiers.
-
-```powershell
-python -B 05_Data/build_dataset.py 10k
-python -B 05_Data/build_dataset.py 50k
-python -B 05_Data/build_dataset.py 100k
+```sh
+python -B 04_SQL/09_Queries/test_analytics.py
+python -B 04_SQL/11_Performance/test_performance.py
 ```
 
-The versioned seed, generator and manifests describe the dependency order and expected counts. Load and validate only on a reviewed empty destination. [Dataset workflow](05_Data/README.md) [Data validation](05_Data/DATASET_VALIDATION_REPORT.md)
+## What we measured
 
-## SQL and performance research
+The original experiment compared 10,000, 50,000 and 100,000 sessions. At 100,000, an index on `charging_sessions.initiated_at` cut the daily meter query's median time from 39.185 to 2.973 ms. It added about 2.52 MiB and increased median time for a 5,000-row insert by 12.76%. Other indexes slowed some queries. [Paired measurements](07_Performance_Results/optimization_across_tiers.csv) · [Experiment details](07_Performance_Results/PHASE_9_OPTIMIZATION_REPORT.md)
 
-The 40 analytical queries demonstrate joins, CTEs, exact-decimal reconciliation and window functions. The study compares 10k, 50k and 100k physical tiers under fixed query parameters, with separate baseline and paired runs. It records raw timings, medians, interquartile ranges, descriptive p95 and native execution plans. Paired comparisons verify equivalent results. [SQL demonstrations](04_SQL/09_Queries/ANALYTICAL_QUERY_CATALOG.md) [Research method and results](07_Performance_Results/PHASE_7_TO_9_REPORT.md)
+Does the same index help for a month of data? In our repeat on MySQL 8.0.44, the drop in median server time went from 91.37% for one day to 21.92% for 30 days. In one 50k trial MySQL ignored the index entirely. [See the date ranges, plans and timings](04_SQL/11_Performance/README.md)
 
-- The retained initiation index reduced the daily metering query median from 39.185 to 2.973 ms at 100k. Its estimated allocation increased by 2.52 MiB, and the temporary batch INSERT median increased by 12.76%.
-- The fault and maintenance rewrite improved the query at all three scales. At 100k the paired median fell from 11.818 to 6.821 ms.
-- At 100k the issued-revenue and payment-reconciliation covering indexes increased the respective paired medians by 136.10% and 184.78%. The final configuration omits those candidates.
+The original security run passed 45 of 46 checks. The restricted analyst view returned MySQL error 1143. [Verification notes](VERIFICATION.md) explain the separate test of a read-only procedure.
 
-Use the recorded workloads, timing summaries and native plans to reproduce or interpret comparisons. [Benchmark plan](07_Performance_Results/BENCHMARK_PLAN.md) [Optimization report](07_Performance_Results/PHASE_9_OPTIMIZATION_REPORT.md) [Reproducibility guide](docs/REPRODUCIBILITY.md)
-
-## Limitations and project status
-
-The study represents one computer, one MySQL patch version, one benchmark client and synthetic data. The INSERT probe measures temporary batches. Restricted analyst reporting remains deferred after 45 of 46 restricted runtime assertions passed. The restore rehearsal used an isolated schema on the same server. [Security results](04_SQL/10_Testing/PHASE_5_5_COMPLETION_REPORT.md) [Project status](01_Project_Planning/PROJECT_STATUS.md)
-
-| Directory | Purpose |
-| --- | --- |
-| `01_Project_Planning/` | Scope, roadmap, status, environment and decisions |
-| `03_Database_Design/` | Conceptual and logical models, normalization and implementation plan |
-| `04_SQL/` | Schema, guarded procedures, security, triggers, validation and analytical queries |
-| `05_Data/` | Deterministic Python generator and dataset validation |
-| `07_Performance_Results/` | Benchmark methodology, measurements and analysis |
-| `docs/` | Restoration, reproducibility and technical figures |
-
-Start with the [project specification](01_Project_Planning/PROJECT_SPECIFICATION.md), [roadmap](01_Project_Planning/DEVELOPMENT_ROADMAP.md), and [status](01_Project_Planning/PROJECT_STATUS.md).
+[Schema and keys](03_Database_Design/LOGICAL_DATABASE_SCHEMA.md) · [Transactions](03_Database_Design/TRANSACTION_DESIGN.md) · [Synthetic data](05_Data/README.md) · [Project history](GITHUB_COMPLETION_REPORT.md)

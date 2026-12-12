@@ -1,0 +1,49 @@
+W05 on 50,000 sessions | MySQL 8.0.44 | server times in milliseconds
+
+First run
+SELECT m.session_id,m.segment_no,COUNT(*) readings,MIN(m.cumulative_kwh) first_kwh,MAX(m.cumulative_kwh) final_kwh
+FROM charging_sessions c JOIN session_energy_records m USING(session_id)
+WHERE c.initiated_at >= '2025-06-14 16:00:00' AND c.initiated_at < '2025-06-15 16:00:00'
+GROUP BY m.session_id,m.segment_no ORDER BY m.session_id,m.segment_no;
+
+control, n=30, median=111.7585, IQR=16.304125
+-> Sort: m.session_id, m.segment_no  (actual time=148..148 rows=134 loops=1)
+    -> Table scan on <temporary>  (actual time=148..148 rows=134 loops=1)
+        -> Aggregate using temporary table  (actual time=148..148 rows=134 loops=1)
+            -> Nested loop inner join  (cost=0.7 rows=0.111) (actual time=2.45..148 rows=510 loops=1)
+                -> Table scan on m  (cost=0.35 rows=1) (actual time=0.0465..50.6 rows=192006 loops=1)
+                -> Filter: ((c.initiated_at >= TIMESTAMP'2025-06-14 16:00:00') and (c.initiated_at < TIMESTAMP'2025-06-15 16:00:00'))  (cost=0.261 rows=0.111) (actual time=438e-6..439e-6 rows=0.00266 loops=192006)
+                    -> Single-row index lookup on c using PRIMARY (session_id=m.session_id)  (cost=0.261 rows=1) (actual time=271e-6..292e-6 rows=1 loops=192006)
+
+candidate, n=30, median=113.34925, IQR=19.344437
+-> Sort: m.session_id, m.segment_no  (actual time=145..145 rows=134 loops=1)
+    -> Table scan on <temporary>  (actual time=145..145 rows=134 loops=1)
+        -> Aggregate using temporary table  (actual time=145..145 rows=134 loops=1)
+            -> Nested loop inner join  (cost=0.7 rows=0.05) (actual time=2.33..145 rows=510 loops=1)
+                -> Table scan on m  (cost=0.35 rows=1) (actual time=0.0111..49.5 rows=192006 loops=1)
+                -> Filter: ((c.initiated_at >= TIMESTAMP'2025-06-14 16:00:00') and (c.initiated_at < TIMESTAMP'2025-06-15 16:00:00'))  (cost=0.255 rows=0.05) (actual time=429e-6..429e-6 rows=0.00266 loops=192006)
+                    -> Single-row index lookup on c using PRIMARY (session_id=m.session_id)  (cost=0.255 rows=1) (actual time=264e-6..285e-6 rows=1 loops=192006)
+
+Separate repeat after ANALYZE TABLE on charging_sessions and session_energy_records
+SELECT m.session_id,m.segment_no,COUNT(*) readings,MIN(m.cumulative_kwh) first_kwh,MAX(m.cumulative_kwh) final_kwh
+FROM charging_sessions c JOIN session_energy_records m USING(session_id)
+WHERE c.initiated_at >= '2025-06-14 16:00:00' AND c.initiated_at < '2025-06-15 16:00:00'
+GROUP BY m.session_id,m.segment_no ORDER BY m.session_id,m.segment_no;
+
+control, n=30, median=18.233625, IQR=4.092063
+-> Sort: m.session_id, m.segment_no  (actual time=14.2..14.3 rows=134 loops=1)
+    -> Table scan on <temporary>  (actual time=14.2..14.2 rows=134 loops=1)
+        -> Aggregate using temporary table  (actual time=14.2..14.2 rows=134 loops=1)
+            -> Nested loop inner join  (cost=11290 rows=21638) (actual time=0.424..13.9 rows=510 loops=1)
+                -> Filter: ((c.initiated_at >= TIMESTAMP'2025-06-14 16:00:00') and (c.initiated_at < TIMESTAMP'2025-06-15 16:00:00'))  (cost=5096 rows=5528) (actual time=0.245..13.1 rows=139 loops=1)
+                    -> Table scan on c  (cost=5096 rows=49762) (actual time=0.222..10.1 rows=50000 loops=1)
+                -> Index lookup on m using PRIMARY (session_id=c.session_id)  (cost=0.729 rows=3.91) (actual time=0.00465..0.00554 rows=3.67 loops=139)
+
+candidate, n=30, median=1.928625, IQR=0.7155
+-> Sort: m.session_id, m.segment_no  (actual time=1.03..1.03 rows=134 loops=1)
+    -> Table scan on <temporary>  (actual time=0.976..0.985 rows=134 loops=1)
+        -> Aggregate using temporary table  (actual time=0.975..0.975 rows=134 loops=1)
+            -> Nested loop inner join  (cost=185 rows=544) (actual time=0.0292..0.733 rows=510 loops=1)
+                -> Filter: ((c.initiated_at >= TIMESTAMP'2025-06-14 16:00:00') and (c.initiated_at < TIMESTAMP'2025-06-15 16:00:00'))  (cost=29.1 rows=139) (actual time=0.0184..0.063 rows=139 loops=1)
+                    -> Covering index range scan on c using ix_vg09_sessions_initiated over ('2025-06-14 16:00:00.000000' <= initiated_at < '2025-06-15 16:00:00.000000')  (cost=29.1 rows=139) (actual time=0.017..0.0433 rows=139 loops=1)
+                -> Index lookup on m using PRIMARY (session_id=c.session_id)  (cost=0.732 rows=3.91) (actual time=0.00381..0.00457 rows=3.67 loops=139)
