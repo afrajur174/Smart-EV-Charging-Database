@@ -1,11 +1,13 @@
 """Execute and independently validate the VoltGrid read-only analytical catalog."""
 
+import argparse
 from datetime import datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import shutil
 import sys
 import time
 
@@ -17,7 +19,6 @@ from load_dataset import IDENTITY, TARGET, Session, SCHEMA, rows_now
 ANALYTICS = HERE / "analytics"
 CATALOG = HERE / "analytics_catalog.json"
 SNAPSHOT = ROOT / "05_Data" / "generated" / "100k" / "load_commit.json"
-EVIDENCE = HERE / "evidence"
 INVENTORY = """SELECT COUNT(DISTINCT TABLE_NAME, INDEX_NAME),
                SUM(TABLE_NAME='charging_sessions' AND INDEX_NAME='ix_vg09_sessions_initiated'
                    AND SEQ_IN_INDEX=1 AND COLUMN_NAME='initiated_at' AND IS_VISIBLE='YES')
@@ -101,8 +102,13 @@ def validate(spec, header, result, session):
         raise ValueError(f"Unexpected validation type {kind}")
     if Decimal(actual) != Decimal(expected):
         raise ValueError(f"{label} {spec['check']} actual {actual}, independent expected {expected}")
-    if label == "VG07-13" and any((row["booking_state"] == "fulfilled") != (row["linked"] == row["requests"]) for row in data):
-        raise ValueError("Fulfillment counts disagree with link presence")
+    if label == "VG07-13":
+        for group in data:
+            state = group["booking_state"]
+            required = int(group["requests"]) if state == "fulfilled" else 0
+            linked = int(group["linked"])
+            if linked != required:
+                raise ValueError(f"{state} reservations have {linked} session links, expected {required}")
     if label == "VG07-36" and any(row["previous_sessions"] != previous["sessions"] for previous, row in zip(data, data[1:])):
         raise ValueError("Monthly comparison shifted out of sequence")
     if label == "VG07-37" and sorted((int(v) for v in row.values()), reverse=True) != [int(v) for v in row.values()]:
@@ -112,7 +118,7 @@ def validate(spec, header, result, session):
     return {"method": spec["check"], "expected": str(expected), "observed": str(actual)}
 
 
-def write_catalog(records):
+def write_catalog(records, destination):
     out = ["# VoltGrid analytical query catalog", "",
            "All queries use the trusted developer CLI against the committed 100k synthetic reference tier. "
            "Timestamps in stored fields are UTC. Calendar groups marked local use China Standard Time. "
@@ -139,17 +145,38 @@ def write_catalog(records):
         for sample in row["sample"]:
             out.append("| " + " | ".join(str(value).replace("|", r"\|") for value in sample) + " |")
         out.append("")
-    (HERE / "ANALYTICAL_QUERY_CATALOG.md").write_text("\n".join(out), encoding="utf-8")
+    (destination / "ANALYTICAL_QUERY_CATALOG.md").write_text("\n".join(out), encoding="utf-8")
 
 
-def run():
+def reference_counts():
+    if not SNAPSHOT.is_file():
+        raise RuntimeError(
+            "Missing 100k load record. Complete both pilot rollbacks and the 100k commit "
+            "as described in 05_Data/README.md before running analytics."
+        )
+    record = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+    counts = record.get("after_counts")
+    if (record.get("status") != "PASS" or record.get("mode") != "commit"
+            or record.get("tier") != "100k" or not isinstance(counts, dict)
+            or set(counts) != set(SCHEMA) or counts != record.get("counts")):
+        raise RuntimeError("Expected a successful 100k commit with matching counts for all 32 tables.")
+    manifest = SNAPSHOT.with_name("manifest.json")
+    if not manifest.is_file() or digest(manifest.read_bytes()) != record.get("manifest_sha256"):
+        raise RuntimeError("The 100k manifest is missing or differs from the committed load.")
+    return counts
+
+
+def run(destination=HERE):
     specs = json.loads(CATALOG.read_text(encoding="utf-8"))
-    EVIDENCE.mkdir(exist_ok=True)
-    outputs = EVIDENCE / "outputs"
-    outputs.mkdir(exist_ok=True)
-    prior = json.loads(SNAPSHOT.read_text(encoding="utf-8"))["after_counts"]
+    prior = reference_counts()
     if rows_now() != prior:
         raise RuntimeError("Live reference counts differ from the verified synthetic load.")
+    if destination != HERE:
+        destination.mkdir(parents=True, exist_ok=False)
+        shutil.copytree(ANALYTICS, destination / "analytics")
+    evidence = destination / "evidence"
+    outputs = evidence / "outputs"
+    outputs.mkdir(parents=True, exist_ok=True)
     session = Session()
     records = []
     failures = {}
@@ -187,9 +214,9 @@ def run():
         raise RuntimeError(f"Verification session or retained counts differ: {code} {session.errors}")
     result = dict(status="PASS" if not failures else "FAIL", failures=failures, records=records,
                   generated_utc=datetime.now(timezone.utc).isoformat(), retained_counts=after)
-    (EVIDENCE / "analytics_results.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    (evidence / "analytics_results.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     if not failures:
-        write_catalog(records)
+        write_catalog(records, destination)
     return int(bool(failures))
 
 
@@ -207,4 +234,9 @@ def query_with_header(sql):
 
 
 if __name__ == "__main__":
-    sys.exit(run())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="New directory for a separate copy of the SQL, results and catalog.")
+    args = parser.parse_args()
+    if args.output is not None and args.output.exists():
+        parser.error("--output must name a new directory")
+    sys.exit(run(args.output or HERE))
