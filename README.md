@@ -16,15 +16,20 @@ The reference data covers five regions, 300 stations and 1,000 ports. Of 100,000
 
 Start with the [restore guide](docs/RESTORE.md) on a separate MySQL instance. Run the [schema tests](04_SQL/10_Testing/Phase_5_3/run_tests.py) on empty tables before you install routines or load data. The [SQL guide](04_SQL/README.md) explains the order.
 
-To test the reservation rules without MySQL, run this from the project root.
+**Try it in Workbench.** Open [demo.sql](04_SQL/11_Performance/demo.sql) on the loaded database. The second result shows how the first five bills were calculated. Session 1 used 33.379 kWh at 1.25 CNY per kWh, which rounds to 41.72 CNY.
+
+Run the offline checks from the project root.
 
 ```sh
 python -B 04_SQL/09_Queries/test_analytics.py
+python -B 04_SQL/11_Performance/test_performance.py
 ```
 
 ## What we measured
 
 The original experiment compared 10,000, 50,000 and 100,000 sessions. At 100,000, an index on `charging_sessions.initiated_at` cut the daily meter query's median time from 39.185 to 2.973 ms. It added about 2.52 MiB and increased median time for a 5,000-row insert by 12.76%. Other indexes slowed some queries. [Paired measurements](07_Performance_Results/optimization_across_tiers.csv) · [Experiment details](07_Performance_Results/PHASE_9_OPTIMIZATION_REPORT.md)
+
+Does the same index help for a month of data? In our repeat on MySQL 8.0.44, the drop in median server time went from 91.37% for one day to 21.92% for 30 days. In one 50k trial MySQL ignored the index entirely. [See the date ranges, plans and timings](04_SQL/11_Performance/README.md)
 
 The original security run passed 45 of 46 checks. The restricted analyst view returned MySQL error 1143. [Verification notes](VERIFICATION.md) explain the separate test of a read-only procedure.
 
