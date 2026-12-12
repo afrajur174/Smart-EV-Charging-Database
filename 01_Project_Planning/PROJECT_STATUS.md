@@ -1,10 +1,8 @@
 # Project status
 
-**Final preparation is complete.** The reference archive passed the isolated restore and independent checks. The matching academic reports record equal credit for SOYKOT AFRAJUR RAHMAN (`afrajur174`) and FETH AYOUB (`A8youn`). The reviewed technical source uses one private GitHub repository owned by `afrajur174`. The owner will invite A8youn through the repository settings. [GitHub completion report](../GITHUB_COMPLETION_REPORT.md) University package verification (project records)
+We work in one shared repository. [Pull request #1](https://github.com/afrajur174/Smart-EV-Charging-Database/pull/1) contains the updates to the original upload. See [verification](../VERIFICATION.md) for the new checks and [contributors](../CONTRIBUTORS.md) for academic credit.
 
-## Current work and authority
-
-Routine development continues autonomously within the approved phase through the dedicated MySQL CLI. Administrator privilege changes and the start of a major new phase require owner approval. The security work demonstrates academic access control and correctness, with the smallest administrator batch that preserves the approved requirements.
+## Original deployment notes
 
 The owner reported that MySQL Shell verified all 42 object grants, seven memberships and seven default roles with zero changes applied. It also confirmed all 15 locked identities and the expected security objects. All 187 operational assertions and 59 trigger probes passed under the five UPDATE guards.
 
