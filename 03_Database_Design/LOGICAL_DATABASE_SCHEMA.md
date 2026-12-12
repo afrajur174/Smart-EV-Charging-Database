@@ -53,4 +53,4 @@ Conceptual R32 (session to issued charge) is enforced by the charge's session-id
 
 Reservation admission is synchronous under the authoritative guards. The request receipt covers transient admission; the booking records its decided state. Connector bridges resolve model–connector M:N. Ownership resolves customer–vehicle M:N across history with exclusive owner at an instant. Tariff families resolve operator–connector scope. Reservations and charging sessions resolve historical port-to-ownership activity. Assessment junctions resolve exact evidence membership. Analytics uses derived queries and adds no base relation.
 
-See [relational catalog](RELATIONAL_SCHEMA_CATALOG.md), [domains and dictionary](DATA_DICTIONARY.md), and [constraints](CONSTRAINT_CATALOG.md).
+See [table definitions](../04_SQL/02_Tables), [relationships](LOGICAL_SUBSYSTEM_ER_DIAGRAMS.md), and [constraint checks](../04_SQL/10_Testing/004_verify_checks.sql).

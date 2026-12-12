@@ -1,6 +1,6 @@
 # Normalization analysis
 
-All relations have atomic data values and no repeated groups in columns. The [FD analysis](FUNCTIONAL_DEPENDENCIES.md) evaluates each alternate key as well as its primary key. Under the identified dependencies 30 relations meet BCNF. Two intentionally redundant financial relations have qualified results below. There is no claim about unmodeled semantics.
+All relations have atomic data values and no repeated groups in columns. The [logical schema](LOGICAL_DATABASE_SCHEMA.md) evaluates each alternate key as well as its primary key. Under the identified dependencies 30 relations meet BCNF. Two intentionally redundant financial relations have qualified results below. There is no claim about unmodeled semantics.
 
 | Relation | 1NF | 2NF | 3NF | BCNF |
 | --- | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ All relations have atomic data values and no repeated groups in columns. The [FD
 | audit_logs | Pass | Pass | Pass | Pass under stated FDs |
 | operation_requests | Pass | Pass | Pass | Pass under stated FDs |
 
-¹ The issued charge keeps the fixed policy code for traceability. Under the formal definition in which the empty determinant is a proper subset, the invariant code is a partial dependency even with a single-column key. Omitting that constant yields the usual singleton-key 2NF result. The operands determine amount by the fixed arithmetic rule, so retaining amount is also a strict 3NF and BCNF exception.  
+¹ The issued charge keeps the fixed policy code for traceability. Under the formal definition in which the empty determinant is a proper subset, the invariant code is a partial dependency even with a single-column key. Omitting that constant yields the usual singleton-key 2NF result. The operands determine amount by the fixed arithmetic rule, so retaining amount is also a strict 3NF and BCNF exception.
 ² A payment attempt belongs to an immutable charge. Full requested amount depends on that charge, which may have several attempts. This is transitive and violates 3NF and BCNF. The attempt's primary and alternate keys are both single-attribute keys and there is no constant dependence.
 
 ## Decomposition examples
@@ -53,4 +53,4 @@ Each example treats the initial wide projection as an analytical thought experim
 | Billing, payments and refunds | A combined collection record repeats charge for each attempt and capture per refund. Session ID determines charge, attempt ID or token determines attempt, and refund ID or token determines refund request. | Use separate charge, payment and refund facts, with parent key joins. Billed energy belongs to the immutable charge. Retain specified controlled snapshots. | Charges can exist before payments and payments before refunds. Avoid duplicating charge and capture facts when aggregating refunds. Enforce capture exclusivity and refund headroom transactionally. The two controlled redundancies remain visible. |
 | Faults and maintenance | A single fault/work row repeats fault classification across work and intervals and stores technician region per task. Incident ID determines it, interval identity determines its blocking span, and technician ID determines home region. | Separate incidents, blocks, tasks and technicians. A task retains its own target and may link a fault. Use outer joins for independent preventive work and faults without tasks. | Keep local FDs in each relation. Causal target equality and simultaneous block unions remain cross-table validation. Clearing an interval leaves other blockers and work history intact. |
 
-The conceptual associations are decomposed without discarding facts. Losslessness refers to reconstructing the same specified fact projection via key joins at its original grain. A full cross-product of unrelated one-to-many histories is a different report and can double count. See [controlled redundancy](CONTROLLED_REDUNDANCY.md) for the proposed exceptions and enforcement.
+The conceptual associations are decomposed without discarding facts. Losslessness refers to reconstructing the same specified fact projection via key joins at its original grain. A full cross-product of unrelated one-to-many histories is a different report and can double count. See [transaction design](TRANSACTION_DESIGN.md) for the proposed exceptions and enforcement.

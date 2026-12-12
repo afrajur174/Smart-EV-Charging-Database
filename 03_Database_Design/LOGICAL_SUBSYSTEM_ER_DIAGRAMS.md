@@ -1,6 +1,6 @@
 # Logical subsystem ER diagrams
 
-Each view shows a subsystem and its relevant parent lookups. Repeated relations provide context for adjoining subsystems. All drawn edges are projections of the [full diagram](LOGICAL_ER_DIAGRAM.md), and together the views cover every FK path. Analytics follows the operational and financial facts and adds no base entity. Logical physical choices such as sign, precision and scope are in the [data dictionary](DATA_DICTIONARY.md).
+Each view shows a subsystem and its relevant parent lookups. Repeated relations provide context for adjoining subsystems. All drawn edges are projections of the [logical schema](LOGICAL_DATABASE_SCHEMA.md), and together the views cover every FK path. Analytics follows the operational and financial facts and adds no base entity. Logical physical choices such as sign, precision and scope are in the [table definitions](../04_SQL/02_Tables).
 
 ## Charging infrastructure
 
