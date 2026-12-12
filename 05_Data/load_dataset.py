@@ -172,6 +172,9 @@ def validate(session,manifest,evidence):
 
 
 def verify_schema():
+    # The inserts and metadata queries use the literal schema name.
+    check(os.environ.get("VOLTGRID_DATABASE", "voltgrid") == "voltgrid",
+          "Load only into the voltgrid schema on an isolated MySQL instance.")
     check(require_ok(IDENTITY).strip()==TARGET, "Database identity or connection integrity settings differ.")
     check(require_ok(GUARDS).splitlines()==EXPECTED_GUARDS,"The installed history guard inventory differs.")
     counts = require_ok("""SELECT COUNT(*),SUM(ENGINE='InnoDB') FROM information_schema.TABLES
