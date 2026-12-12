@@ -14,6 +14,8 @@ Set `VOLTGRID_LOGIN_ACCOUNT`, `VOLTGRID_SERVER_UUID`, `VOLTGRID_PORT` and `VOLTG
 
 ## 2. Install and test the schema
 
+Set `--default-character-set=utf8mb4` on every MySQL client that creates tables, including the first Windows session. Different client encodings can change the recorded CHECK expressions and break the schema comparison.
+
 Use a batch client that handles `DELIMITER` and stops at the first error. DDL can commit independently. Check the inventory before resuming an interrupted setup.
 
 1. As administrator, [create the schema](../04_SQL/01_Database/001_create_database.sql). Use a dedicated developer with schema-scoped permissions for the table definitions, fixture tests, routine creation and data load.
@@ -41,6 +43,6 @@ Expect 3,145,336 rows, 80 checks with zero violations and 40 query results. Keep
 
 ## 4. Optional checks
 
-Apply the [daily meter index](../04_SQL/11_Performance/02_retain_daily_meter_index.sql) once. Repeat the analytics command with `--output 05_Data/generated/analytics-after` and compare each `output_sha256` in the two `evidence/analytics_results.json` files. The index count rises from 77 to 78.
+For [three-tier timing tests](../04_SQL/11_Performance/README.md), start with 77 indexes and let the benchmark deployment step add the index. For a shorter correctness check, apply the [daily meter index](../04_SQL/11_Performance/02_retain_daily_meter_index.sql) once. Repeat the analytics command with `--output 05_Data/generated/analytics-after` and compare each `output_sha256` in the two `evidence/analytics_results.json` files. The index count rises from 77 to 78.
 
 For restricted reporting, the administrator can review and install the [optional procedure](../04_SQL/07_Security/070_analyst_regional_inventory.sql) once. An authorized test account with the analyst role can then run `CALL voltgrid.vg55_regional_inventory();`. Keep the original runtime logins locked. [Verification details](../VERIFICATION.md)
