@@ -1,0 +1,322 @@
+[
+  {
+    "id": "VG07-01",
+    "category": "Network",
+    "title": "Regional infrastructure inventory",
+    "description": "Count stations, ports and nameplate capacity by region. Outer joins retain regions with no installed equipment.",
+    "check": "sum:ports",
+    "reference": "SELECT COUNT(*) FROM charging_ports"
+  },
+  {
+    "id": "VG07-02",
+    "category": "Network",
+    "title": "Station-size mix",
+    "description": "Classify stations by deployed port count using a station-level CTE. This distinguishes site size from regional totals.",
+    "check": "sum:stations",
+    "reference": "SELECT COUNT(*) FROM stations"
+  },
+  {
+    "id": "VG07-03",
+    "category": "Network",
+    "title": "Connector and rated-power inventory",
+    "description": "Summarize the supply mix by charging mode and connector with min, mean and max output.",
+    "check": "sum:ports",
+    "reference": "SELECT COUNT(*) FROM charging_ports"
+  },
+  {
+    "id": "VG07-04",
+    "category": "Network",
+    "title": "Current station administrative state",
+    "description": "Group the latest open-ended station states by region and count sites outside service.",
+    "check": "sum:stations",
+    "reference": "SELECT COUNT(*) FROM stations"
+  },
+  {
+    "id": "VG07-05",
+    "category": "Network",
+    "title": "Recorded port suspension hours",
+    "description": "Measure downtime from closed administrative-history intervals. This estimates scheduled status time independent of session activity.",
+    "check": "sum:suspended_seconds",
+    "reference": "SELECT COALESCE(SUM(TIMESTAMPDIFF(SECOND,effective_from,effective_to)),0) FROM port_status_history WHERE admin_state<>'in_service' AND effective_to IS NOT NULL"
+  },
+  {
+    "id": "VG07-06",
+    "category": "Customer",
+    "title": "Eligibility and registrations by month",
+    "description": "Group registered accounts by local month and eligibility for a simple customer lifecycle view.",
+    "check": "sum:users",
+    "reference": "SELECT COUNT(*) FROM users"
+  },
+  {
+    "id": "VG07-07",
+    "category": "Customer",
+    "title": "Current EV ownership distribution",
+    "description": "Count current vehicles per customer with a left join, including customers who own none.",
+    "check": "sum:vehicles",
+    "reference": "SELECT COUNT(*) FROM vehicles"
+  },
+  {
+    "id": "VG07-08",
+    "category": "Customer",
+    "title": "Ownership transfers through the year",
+    "description": "Use sequence numbers per vehicle to distinguish transfers from initial registrations.",
+    "check": "sum:transfers",
+    "reference": "SELECT COUNT(*)-(SELECT COUNT(*) FROM vehicles) FROM vehicle_ownerships"
+  },
+  {
+    "id": "VG07-09",
+    "category": "Customer",
+    "title": "EV model and connector coverage",
+    "description": "Show fleet size by EV model alongside the number of permitted connector types. Pre-aggregation avoids multiplying fleet counts.",
+    "check": "sum:vehicles",
+    "reference": "SELECT COUNT(*) FROM vehicles"
+  },
+  {
+    "id": "VG07-10",
+    "category": "Customer",
+    "title": "Customer charging history",
+    "description": "Retrieve one representative customer's July?December history across ownership periods with a range on initiation time.",
+    "check": "rows",
+    "reference": "SELECT COUNT(*) FROM charging_sessions WHERE initiated_at >= '2025-06-30 16:00:00' AND initiated_at < '2025-12-31 16:00:00' AND ownership_id IN (SELECT ownership_id FROM vehicle_ownerships WHERE user_id=1)"
+  },
+  {
+    "id": "VG07-11",
+    "category": "Reservation",
+    "title": "Reservation outcomes by region",
+    "description": "Report fulfilled, expired, canceled and rejected counts and conversion as a proportion of all requests.",
+    "check": "sum:requests",
+    "reference": "SELECT COUNT(*) FROM reservations"
+  },
+  {
+    "id": "VG07-12",
+    "category": "Reservation",
+    "title": "Lead time by outcome",
+    "description": "Measure booking lead time in minutes, split by outcome. Rejected and canceled requests remain visible.",
+    "check": "sum:requests",
+    "reference": "SELECT COUNT(*) FROM reservations"
+  },
+  {
+    "id": "VG07-13",
+    "category": "Reservation",
+    "title": "Fulfilled reservation-to-session join",
+    "description": "Use a correlated existence check to report fulfillment cardinality without materializing a joined metric table.",
+    "check": "sum:linked",
+    "reference": "SELECT COUNT(reservation_id) FROM charging_sessions"
+  },
+  {
+    "id": "VG07-14",
+    "category": "Reservation",
+    "title": "March reservation outcomes for one station",
+    "description": "Show the outcome mix for the inclusive local March start and exclusive April start at station 1.",
+    "check": "sum:requests",
+    "reference": "SELECT COUNT(*) FROM reservations WHERE booked_from >= '2025-02-28 16:00:00' AND booked_from < '2025-03-31 16:00:00' AND port_id IN(SELECT port_id FROM charging_ports WHERE station_id=1)"
+  },
+  {
+    "id": "VG07-15",
+    "category": "Reservation",
+    "title": "Reservation cancellation by local weekday",
+    "description": "Compare cancellation outcomes by booked weekday and include the denominator alongside the rate.",
+    "check": "sum:requests",
+    "reference": "SELECT COUNT(*) FROM reservations"
+  },
+  {
+    "id": "VG07-16",
+    "category": "Charging",
+    "title": "Regional monthly charging volume",
+    "description": "Combine multiple joins with conditional counts, showing Q2 monthly state volumes and actual starts.",
+    "check": "sum:sessions",
+    "reference": "SELECT COUNT(*) FROM charging_sessions WHERE initiated_at >= '2025-03-31 16:00:00' AND initiated_at < '2025-06-30 16:00:00'"
+  },
+  {
+    "id": "VG07-17",
+    "category": "Charging",
+    "title": "Port appointment and walk-in timeline",
+    "description": "Retrieve the July?December session history for port 1 in time order, retaining each lifecycle outcome.",
+    "check": "rows",
+    "reference": "SELECT COUNT(session_id) FROM charging_sessions WHERE port_id=1 AND initiated_at >= '2025-06-30 16:00:00' AND initiated_at < '2025-12-31 16:00:00'"
+  },
+  {
+    "id": "VG07-18",
+    "category": "Charging",
+    "title": "Duration by connector and completion outcome",
+    "description": "Report duration for sessions that actually started using elapsed seconds and connector family.",
+    "check": "sum:started_sessions",
+    "reference": "SELECT COUNT(started_at) FROM charging_sessions"
+  },
+  {
+    "id": "VG07-19",
+    "category": "Charging",
+    "title": "Hourly demand by admission type",
+    "description": "Summarize local starts by hour and reservation linkage. Local hour is based on initiation time and includes failures.",
+    "check": "sum:sessions",
+    "reference": "SELECT COUNT(*) FROM charging_sessions"
+  },
+  {
+    "id": "VG07-20",
+    "category": "Charging",
+    "title": "Busiest stations within each region",
+    "description": "Rank stations by initiated sessions, including possible tied ranks. Show up to five distinct ranks per region.",
+    "check": "bounds",
+    "reference": "SELECT COUNT(*) FROM charging_sessions"
+  },
+  {
+    "id": "VG07-21",
+    "category": "Energy",
+    "title": "Billed energy by region and calendar month",
+    "description": "Measure billed energy for a July local initiation cohort and show a cross-region result suitable for range-index benchmarking.",
+    "check": "sum:billed_kwh",
+    "reference": "SELECT SUM(billed_kwh) FROM session_charges WHERE session_id IN (SELECT session_id FROM charging_sessions WHERE initiated_at >= '2025-06-30 16:00:00' AND initiated_at < '2025-07-31 16:00:00')"
+  },
+  {
+    "id": "VG07-22",
+    "category": "Energy",
+    "title": "Session meter evidence for a daily cohort",
+    "description": "Summarize meter volume and precision by segment for a fixed local date. This avoids subtracting cumulative readings across meter resets.",
+    "check": "sum:readings",
+    "reference": "SELECT COUNT(*) FROM session_energy_records WHERE session_id IN(SELECT session_id FROM charging_sessions WHERE initiated_at >= '2025-06-14 16:00:00' AND initiated_at < '2025-06-15 16:00:00')"
+  },
+  {
+    "id": "VG07-23",
+    "category": "Energy",
+    "title": "Gross annual charging utilization",
+    "description": "Compare occupied hours with all provisioned port-hours in the fixed synthetic year. The denominator does not subtract downtime. Clip occupancy to the year.",
+    "check": "sum:port_count",
+    "reference": "SELECT COUNT(*) FROM charging_ports"
+  },
+  {
+    "id": "VG07-24",
+    "category": "Energy",
+    "title": "Latest assessment disposition",
+    "description": "Use row numbers to separate current assessment state from superseded revisions. Sum accepted energy only on latest accepted evidence.",
+    "check": "sum:sessions",
+    "reference": "SELECT COUNT(DISTINCT session_id) FROM session_energy_assessments"
+  },
+  {
+    "id": "VG07-25",
+    "category": "Energy",
+    "title": "Meter anomaly workload",
+    "description": "Group review type, materiality and disposition, separating expected synthetic anomalies from measured energy.",
+    "check": "sum:anomalies",
+    "reference": "SELECT COUNT(*) FROM metering_anomalies"
+  },
+  {
+    "id": "VG07-26",
+    "category": "Finance",
+    "title": "Issued revenue by region and tariff family",
+    "description": "Sum issued CNY and kWh by region and tariff connector for the first local quarter. Receipt timing is handled separately.",
+    "check": "sum:issued_cny",
+    "reference": "SELECT SUM(amount_cny) FROM session_charges WHERE issued_at >= '2024-12-31 16:00:00' AND issued_at < '2025-03-31 16:00:00'"
+  },
+  {
+    "id": "VG07-27",
+    "category": "Finance",
+    "title": "Capture attempts and posted amounts",
+    "description": "Compare received payment outcomes by method. Use a separate succeeded-only cash field to avoid interpreting attempted amounts as cash.",
+    "check": "sum:captured_cny",
+    "reference": "SELECT SUM(requested_amount) FROM payments WHERE payment_state='succeeded'"
+  },
+  {
+    "id": "VG07-28",
+    "category": "Finance",
+    "title": "Regional payment and refund reconciliation",
+    "description": "Pre-aggregate successful refunds by payment to avoid multiplying captures, then report receipts, refunds and net cash for Q3 captures.",
+    "check": "sum:net_cny",
+    "reference": "SELECT SUM(requested_amount)-COALESCE((SELECT SUM(amount_cny) FROM refunds WHERE refund_state='succeeded' AND payment_id IN(SELECT payment_id FROM payments WHERE payment_state='succeeded' AND resolved_at >= '2025-06-30 16:00:00' AND resolved_at < '2025-09-30 16:00:00')),0) FROM payments WHERE payment_state='succeeded' AND resolved_at >= '2025-06-30 16:00:00' AND resolved_at < '2025-09-30 16:00:00'"
+  },
+  {
+    "id": "VG07-29",
+    "category": "Finance",
+    "title": "Uncaptured issued charges by month",
+    "description": "Use an anti-existence check to quantify issued obligations without successful capture. This combines unpaid and unresolved cases without assuming collection.",
+    "check": "sum:uncaptured_cny",
+    "reference": "SELECT (SELECT SUM(amount_cny) FROM session_charges)-(SELECT SUM(requested_amount) FROM payments WHERE payment_state='succeeded')"
+  },
+  {
+    "id": "VG07-30",
+    "category": "Finance",
+    "title": "Monthly cash and running net receipts",
+    "description": "Combine cash settlements and refunds with UNION ALL. Apply a running total across actual local resolution months.",
+    "check": "last:running_net_cny",
+    "reference": "SELECT (SELECT SUM(requested_amount) FROM payments WHERE payment_state='succeeded')-(SELECT SUM(amount_cny) FROM refunds WHERE refund_state='succeeded')"
+  },
+  {
+    "id": "VG07-31",
+    "category": "Service",
+    "title": "Fault severity and clearing time",
+    "description": "Report by regional severity and distinguish complete clearance durations from unresolved fault counts.",
+    "check": "sum:faults",
+    "reference": "SELECT COUNT(*) FROM fault_events"
+  },
+  {
+    "id": "VG07-32",
+    "category": "Service",
+    "title": "Technician maintenance workload",
+    "description": "Show assigned and completed workload by technician home region. A left join retains every technician.",
+    "check": "sum:tasks",
+    "reference": "SELECT COUNT(technician_id) FROM maintenance_tasks"
+  },
+  {
+    "id": "VG07-33",
+    "category": "Service",
+    "title": "Maintenance schedule adherence",
+    "description": "Compare task outcomes and average start slippage for preventive and corrective work.",
+    "check": "sum:tasks",
+    "reference": "SELECT COUNT(*) FROM maintenance_tasks"
+  },
+  {
+    "id": "VG07-34",
+    "category": "Service",
+    "title": "June fault-to-maintenance response",
+    "description": "Report June detected faults by region and severity with linked task counts. Pre-aggregate the task link if a fault has multiple tasks.",
+    "check": "sum:faults",
+    "reference": "SELECT COUNT(*) FROM fault_events WHERE detected_at >= '2025-05-31 16:00:00' AND detected_at < '2025-06-30 16:00:00'"
+  },
+  {
+    "id": "VG07-35",
+    "category": "Service",
+    "title": "Stations with recurring critical faults",
+    "description": "List stations with five or more critical faults, using HAVING after grouping.",
+    "check": "bounds",
+    "reference": "SELECT COUNT(*) FROM fault_events WHERE detected_class='critical'"
+  },
+  {
+    "id": "VG07-36",
+    "category": "Operations",
+    "title": "Month-over-month session change",
+    "description": "Aggregate local monthly initiations, then use LAG for prior volumes and percentage change.",
+    "check": "sum:sessions",
+    "reference": "SELECT COUNT(*) FROM charging_sessions"
+  },
+  {
+    "id": "VG07-37",
+    "category": "Operations",
+    "title": "Charging-to-cash outcome funnel",
+    "description": "Build distinct session sets per stage and report pipeline counts from initiations through successful capture.",
+    "check": "metric:succeeded",
+    "reference": "SELECT COUNT(DISTINCT charge_session_id) FROM payments WHERE payment_state='succeeded'"
+  },
+  {
+    "id": "VG07-38",
+    "category": "Operations",
+    "title": "Receipt correlation by event category",
+    "description": "Cross-check namespaced receipts against historical audit records and categorize each matching outcome.",
+    "check": "sum:audit_events",
+    "reference": "SELECT COUNT(*) FROM audit_logs"
+  },
+  {
+    "id": "VG07-39",
+    "category": "Operations",
+    "title": "Stations above regional mean volume",
+    "description": "Use a correlated subquery over station aggregates to compare sites with their own regional mean demand.",
+    "check": "bounds",
+    "reference": "SELECT COUNT(*) FROM charging_sessions"
+  },
+  {
+    "id": "VG07-40",
+    "category": "Operations",
+    "title": "Settlement backlog and synthetic anomalies",
+    "description": "Summarize latest open assessments by age from a fixed UTC cutoff date and identify those with material anomaly evidence.",
+    "check": "sum:open_sessions",
+    "reference": "SELECT COUNT(DISTINCT a.session_id) FROM session_energy_assessments a WHERE a.validation_state='under_review' AND NOT EXISTS(SELECT 1 FROM session_energy_assessments b WHERE b.session_id=a.session_id AND b.revision>a.revision)"
+  }
+]

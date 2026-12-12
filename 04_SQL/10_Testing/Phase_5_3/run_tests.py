@@ -19,6 +19,15 @@ from cases import FIXTURES, ROOT, RULES, SCHEMA, all_cases, insert, qualified
 HERE = Path(__file__).resolve().parent
 LOGS = ROOT / "04_SQL" / "Execution_Logs"
 VERIFIERS = ROOT / "04_SQL" / "10_Testing"
+
+# Connection settings are environment configurable so the suite can run on any
+# authorised host. The defaults match the reviewed reference deployment.
+LOGIN_PATH = os.environ.get("VOLTGRID_LOGIN_PATH", "voltgrid")
+HOST = os.environ.get("VOLTGRID_HOST", "127.0.0.1")
+PORT = os.environ.get("VOLTGRID_PORT", "3306")
+DB_USER = os.environ.get("VOLTGRID_USER", "voltgrid_dev")
+DATABASE = os.environ.get("VOLTGRID_DATABASE", "voltgrid")
+CHARSET = os.environ.get("VOLTGRID_CHARSET", "utf8mb4")
 TIMEZONE = "SET SESSION time_zone = '+00:00';\n"
 START = TIMEZONE + "START TRANSACTION;\n"
 IDENTITY = "SELECT VERSION(), CURRENT_USER(), DATABASE(), @@port, @@SESSION.foreign_key_checks, " \
@@ -37,19 +46,27 @@ def utc():
 
 
 def executable():
-    path = shutil.which("mysql.exe")
-    if path:
-        return path
-    path = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "MySQL" / "MySQL Server 8.0" / "bin" / "mysql.exe"
-    if not path.is_file():
-        raise RuntimeError("The approved MySQL CLI is unavailable.")
-    return str(path)
+    explicit = os.environ.get("VOLTGRID_MYSQL")
+    if explicit:
+        if not Path(explicit).is_file():
+            raise RuntimeError(f"VOLTGRID_MYSQL does not point to an existing file: {explicit}")
+        return explicit
+    for name in ("mysql.exe", "mysql"):
+        path = shutil.which(name)
+        if path:
+            return path
+    for variable in ("ProgramFiles", "ProgramFiles(x86)"):
+        root = Path(os.environ.get(variable, r"C:\Program Files")) / "MySQL"
+        for candidate in sorted(root.glob("MySQL Server */bin/mysql.exe")) + sorted(root.glob("*/bin/mysql.exe")):
+            if candidate.is_file():
+                return str(candidate)
+    raise RuntimeError("The approved MySQL CLI is unavailable. Set VOLTGRID_MYSQL to its full path.")
 
 
 def client_args(*, xml=False):
-    return [executable(), "--no-defaults", "--login-path=voltgrid", "--protocol=TCP",
-            "--host=127.0.0.1", "--port=3306", "--user=voltgrid_dev", "--database=voltgrid",
-            "--default-character-set=utf8mb4", "--connect-timeout=5", "--skip-reconnect",
+    return [executable(), "--no-defaults", f"--login-path={LOGIN_PATH}", "--protocol=TCP",
+            f"--host={HOST}", f"--port={PORT}", f"--user={DB_USER}", f"--database={DATABASE}",
+            f"--default-character-set={CHARSET}", "--connect-timeout=5", "--skip-reconnect",
             "--binary-mode", "--local-infile=0",
             *(["--xml"] if xml else ["--batch", "--raw", "--skip-column-names"])]
 
@@ -91,7 +108,14 @@ def metadata(folder, label, *, expected_objects=()):
     approved_views = sorted(name for kind,name in expected_objects if kind == "VIEW")
     if any(not re.fullmatch(r"[a-zA-Z_][a-zA-Z_0-9]*",name) for name in approved_views):
         raise RuntimeError("Invalid approved view identifier.")
-    for path in sorted(VERIFIERS.glob("00[0-5]_*.sql")):
+    verifiers = sorted(VERIFIERS.glob("00[0-5]_*.sql"))
+    present = {path.name[:3] for path in verifiers}
+    missing = sorted({"000", "001", "002", "003", "004", "005"} - present)
+    if missing:
+        raise RuntimeError(
+            "Missing metadata verifier scripts for " + ", ".join(missing) + f" in {VERIFIERS}. "
+            "The suite refuses to report PASS without the layer, schema, inventory and constraint checks.")
+    for path in verifiers:
         sql = path.read_text(encoding="utf-8")
         if approved_views and path.name[:3] in {"000","001","002"}:
             # These queries verify base inventory. The exact view allowlist is
