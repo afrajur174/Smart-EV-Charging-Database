@@ -1,6 +1,6 @@
 # VoltGrid SQL workspace
 
-The owner deployed voltgrid and all 32 InnoDB tables in Workbench. The dedicated login path now supports direct CLI work for each authorized phase. Phase 5.2 is complete. Table definitions, CHECKs and the scheduled-event inventory passed. [Final review](PHASE_5_2_FINAL_REVIEW.md) · [Deployment execution log](DEPLOYMENT_EXECUTION_LOG.md)
+The owner deployed voltgrid and all 32 InnoDB tables in Workbench. The dedicated login path now supports direct CLI work for each authorized phase. Phase 5.2 is complete. Table definitions, CHECKs and the scheduled-event inventory passed. The Phase 5.2 review and its deployment execution log are retained as local records and are not published in this repository.
 
 ## Direct execution workflow
 
@@ -8,7 +8,7 @@ The owner deployed voltgrid and all 32 InnoDB tables in Workbench. The dedicated
 2. Run the reviewed files in dependency order. Stop at the first MySQL error, preserve the native exit code and capture full non-sensitive result sets and diagnostics in the project. Use UTC for the session and explicit UTC values for DATETIME fields.
 3. Reconcile result sets with the logical and physical baseline and record outstanding limitations.
 
-Where PowerShell can load project scripts, pin each reviewed file's SHA-256 and use the reusable runner. The example verifies the already-deployed final layer. [Invoke-VoltGridSql.ps1](Invoke-VoltGridSql.ps1)
+Where PowerShell can load project scripts, pin each reviewed file's SHA-256 and use the reusable runner. The example verifies the already-deployed final layer. The runner script is a local administrative tool and is not published in this repository.
 
 ```powershell
 $file = '04_SQL/10_Testing/000_verify_dependency_layer.sql'
@@ -25,13 +25,13 @@ This host's effective PowerShell execution policy is Restricted and blocked the 
 mysql --login-path=voltgrid --database=voltgrid -e "SELECT VERSION(), CURRENT_USER(), DATABASE();"
 ```
 
-The Phase 5.3 Python harness uses the same native client and adds per-case transactions, expected-error checks and independent cleanup verification. All 647 cases passed. [Test instructions](10_Testing/Phase_5_3/README.md) · [Test report](10_Testing/PHASE_5_3_TEST_REPORT.md)
+The Phase 5.3 Python harness uses the same native client and adds per-case transactions, expected-error checks and independent cleanup verification. All 647 cases passed. [Test report](10_Testing/PHASE_5_3_TEST_REPORT.md)
 
-Phase 5.4 installed 22 invoker-context procedures. The operational harness checks committed effects, failure and concurrency outcomes and then explicitly removes only its fixture scope. The final Phase 5.3 regression passed with the documented routine inventory. [Procedure workflow](04_Stored_Procedures/README.md) · [Phase 5.4 test report](10_Testing/PHASE_5_4_TEST_REPORT.md)
+Phase 5.4 installed 22 invoker-context procedures. The operational harness checks committed effects, failure and concurrency outcomes and then explicitly removes only its fixture scope. The final Phase 5.3 regression passed with the documented routine inventory. [Phase 5.4 test report](10_Testing/PHASE_5_4_TEST_REPORT.md)
 
 Phase 5.5 security and Phase 5.6 functional and concurrency testing are complete. The guard-only administrator run installed the final DELETE guards. Restricted analyst reporting is deferred, and the developer CLI supports the regional inventory query and the targeted final-schema concurrency suite. [Security report](10_Testing/PHASE_5_5_COMPLETION_REPORT.md) [Functional and concurrency report](10_Testing/PHASE_5_6_COMPLETION_REPORT.md)
 
-Phase 5.7 verified the empty implementation baseline and prepared ordered restore bundles. Phase 6 then loaded the validated 100,000-session reference dataset. Treat the Phase 5 empty-schema fixture runs as historical evidence. Use an authorized empty target for any future replay. [Final implementation review](10_Testing/PHASE_5_7_COMPLETION_REPORT.md) [Export and restoration](12_Export/README.md) [Dataset workflow](../05_Data/README.md)
+Phase 5.7 verified the empty implementation baseline and prepared ordered restore bundles. Phase 6 then loaded the validated 100,000-session reference dataset. Treat the Phase 5 empty-schema fixture runs as historical evidence. Use an authorized empty target for any future replay. [Final implementation review](10_Testing/PHASE_5_7_COMPLETION_REPORT.md) [Restoration guide](../docs/RESTORE.md) [Dataset workflow](../05_Data/README.md)
 
 ## Package
 
@@ -49,4 +49,4 @@ Phase 5.7 verified the empty implementation baseline and prepared ordered restor
 | 12_Export | Ordered definition bundles, final implementation manifest and restoration instructions |
 | Other SQL directories | Reserved for later authorized work |
 
-[Implementation manifest](IMPLEMENTATION_MANIFEST.md) · [Compatibility review](../03_Database_Design/MYSQL_COMPATIBILITY_REVIEW.md)
+[Implementation manifest](12_Export/FINAL_IMPLEMENTATION_MANIFEST.json) · Server compatibility is recorded in the manifest and in the Phase 5.7 review.
