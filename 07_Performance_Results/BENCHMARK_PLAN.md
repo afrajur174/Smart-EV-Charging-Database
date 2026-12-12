@@ -1,4 +1,6 @@
-# VoltGrid MySQL benchmark plan
+# Original benchmark proposal
+
+The workload numbers below belong to the planning stage. In the final experiment W05 measured daily meter evidence. Use the [executed workload definitions](../04_SQL/11_Performance/benchmark_config.json) to read the [measured results](baseline_across_tiers.csv).
 
 ## Experimental configurations
 
@@ -40,4 +42,4 @@ A run record includes dataset ID and counts, index manifest and size, workload a
 
 ## Phase 4 logical baseline
 
-The [index design](../03_Database_Design/INDEX_DESIGN.md) enumerates required integrity indexes and optional workload candidates. Retain at least the mandatory baseline manifest in every variant. The 10% practical threshold is not an overall project pass criterion. Verify engine capabilities and lock/correctness behavior after Phase 5 authorization. The optional stress tier remains dependent on an approved feasibility pilot.
+The [optimization study](PHASE_9_OPTIMIZATION_REPORT.md) compares optional indexes against the original schema. Retain at least the mandatory baseline manifest in every variant. The 10% practical threshold is not an overall project pass criterion. Verify engine capabilities and lock/correctness behavior after Phase 5 authorization. The optional stress tier remains dependent on an approved feasibility pilot.

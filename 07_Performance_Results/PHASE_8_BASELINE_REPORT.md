@@ -46,16 +46,16 @@ The baseline spans equality lookups, selective local date ranges, several multi-
 
 - One native CLI connection per tier used a read-only consistent InnoDB snapshot, UTC and a predetermined workload order. Each query ran three untimed warm-ups followed by 30 measured repetitions with identical parameters. Every result hash matched that workload cohort. The timing window includes receiving the full result.
 - The client clock measures local submission, transport, result handling and a framing SELECT. Server timing measures the target statement only using MySQL session SHOW PROFILES. Performance Schema statement history returned error 1142 for the developer account. The profiling fallback is documented as deprecated in MySQL 8.0. It remained on for all measured variants, so profiling overhead may affect comparisons. [MySQL SHOW PROFILES](https://dev.mysql.com/doc/refman/8.0/en/show-profiles.html)
-- The host reported Windows 11 build 26300, an AMD Ryzen 5 4600H, 12 logical processors and about 15.4 GiB visible RAM. MySQL and the Win64 native client reported 8.0.46. The tiers shared a 128 MiB InnoDB buffer pool and ran sequentially. The 100k measurements came from the earlier authorized session. The 50k and 100k allocated footprints exceed the buffer pool. Repeated runs can still incur I/O, and the active working set depends on the query. Cache conditions were naturally warmed. [10k settings](baseline/10k/environment.json) [50k settings](baseline/50k/environment.json) [100k settings](baseline/100k/environment.json)
+- The host reported Windows 11 build 26300, an AMD Ryzen 5 4600H, 12 logical processors and about 15.4 GiB visible RAM. MySQL and the Win64 native client reported 8.0.46. The tiers shared a 128 MiB InnoDB buffer pool and ran sequentially. The 100k measurements came from the earlier authorized session. The 50k and 100k allocated footprints exceed the buffer pool. Repeated runs can still incur I/O, and the active working set depends on the query. Cache conditions were naturally warmed. [10k inventory](baseline/10k/inventory.json) [50k inventory](baseline/50k/inventory.json) [100k inventory](baseline/100k/inventory.json)
 - These are steady repeated measurements of this synthetic workload on one workstation and one MySQL service. The run collected no user-level contention measurements or optimizer-independent rows-examined counters. Iterator row counts are available in the diagnostic plans.
 
 ## Physical tier inventory
 
 | Tier | Charging sessions | Meter readings | Total rows | Gzip bytes | Approximate InnoDB bytes at baseline |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [10k](../05_Data/generated/10k/manifest.json) | 10,000 | 38,394 | 359,196 | 9,868,039 | 56,508,416 |
-| [50k](../05_Data/generated/50k/manifest.json) | 50,000 | 192,006 | 1,596,597 | 44,318,752 | 164,511,744 |
-| [100k](../05_Data/generated/100k/manifest.json) | 100,000 | 384,515 | 3,145,336 | 87,446,128 | 432,373,760 |
+| 10k | 10,000 | 38,394 | 359,196 | 9,868,039 | 56,508,416 |
+| 50k | 50,000 | 192,006 | 1,596,597 | 44,318,752 | 164,511,744 |
+| 100k | 100,000 | 384,515 | 3,145,336 | 87,446,128 | 432,373,760 |
 
 The deterministic tiers share the same 300 stations, 1,000 ports, 100 technicians and observation year. Their archived sessions are nested by session ID, and each archive includes its own support data. The smaller schemas were loaded in separate transactions using the approved source DDL. The 10k INSERT stage took 7.692 seconds and the 50k stage took 31.783 seconds. These scoped restores covered table DDL and data. Phase 11 separately verified the full 100k archive with routines and security objects. Result equivalence applies within tier and parameter set. [Tier inventory CSV](tier_inventory.csv) [Across-tier distributions](tier_distributions.json) [10k restore execution](tier_restores/10k.json) [50k restore execution](tier_restores/50k.json) [Restoration discussion](../docs/RESTORE.md)
 
