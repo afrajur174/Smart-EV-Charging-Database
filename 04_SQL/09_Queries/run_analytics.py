@@ -18,6 +18,8 @@ from load_dataset import IDENTITY, TARGET, Session, SCHEMA, rows_now
 
 ANALYTICS = HERE / "analytics"
 CATALOG = HERE / "analytics_catalog.json"
+# The benchmark compares fresh runs with the checked-in reference results.
+EVIDENCE = HERE / "evidence"
 SNAPSHOT = ROOT / "05_Data" / "generated" / "100k" / "load_commit.json"
 INVENTORY = """SELECT COUNT(DISTINCT TABLE_NAME, INDEX_NAME),
                SUM(TABLE_NAME='charging_sessions' AND INDEX_NAME='ix_vg09_sessions_initiated'
