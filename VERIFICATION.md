@@ -1,4 +1,4 @@
-# Checking the reference data
+# VoltGrid verification results
 
 We used Python 3.12.10 and a separate MySQL 8.0.44 instance on Windows. The original measurements used MySQL 8.0.46. We kept those timings and repeated the correctness and performance tests separately.
 
@@ -9,6 +9,12 @@ We used Python 3.12.10 and a separate MySQL 8.0.44 instance on Windows. The orig
 | Full load | 3,145,336 rows across 32 tables. All 80 validation queries returned zero violations. |
 | Reservations | 30,124 fulfilled bookings linked to sessions. The other 10,000 bookings had no session links. |
 | Analytical results | All 40 queries passed before and after adding the time index. All 80 TSV outputs matched the original SHA-256 values. |
+
+## Standalone restore
+
+We built [one SQL file](04_SQL/12_Export/README.md) from the current modules and the verified 100k archive. A second fresh server restored all 32 table counts, 41 procedures, ten triggers, two views and 78 indexes. All 40 analytical outputs matched the saved TSVs. All project accounts were locked after import.
+
+Run `python -B 04_SQL/check_evidence.py` to check the query files and recalculate 110 server-time medians from 3,300 recorded measurements without starting MySQL.
 
 ## What changed with the time index
 
@@ -24,7 +30,7 @@ If one of ten canceled reservations had a session link, the group could pass the
 
 A temporary test user with only the analyst role reproduced error 1143 on the original inventory view. The [optional procedure](04_SQL/07_Security/070_analyst_regional_inventory.sql) returned all five regional totals, matching the trusted query. A direct read of the regions table still failed with error 1142. The original analyst account stayed locked.
 
-That optional procedure brings the routine count from 41 to 42. The original export still contains the earlier view setup. The current [security scripts](04_SQL/07_Security/SECURITY_ARCHITECTURE.md) give the locked view owner a default role for the three tables it could already read. On a fresh installation the analyst read the correct totals for two regions, including an empty one. Direct reads of the underlying regions table still failed. This is a separate test from the original 45 of 46 checks.
+That optional procedure brings the routine count from 41 to 42. The original export still contains the earlier view setup. The current [security scripts](04_SQL/07_Security/SECURITY_ARCHITECTURE.md) give the locked view owner a default role for the three tables it could already read. On a fresh installation the analyst read the correct totals for two regions, including an empty one. We also tested the view on the full dataset. All five regional totals matched the administrator query. Direct reads of the regions table returned the expected error 1142. We locked the test login again. This is a separate test from the original 45 of 46 checks.
 
 ## Two customers, one port
 
