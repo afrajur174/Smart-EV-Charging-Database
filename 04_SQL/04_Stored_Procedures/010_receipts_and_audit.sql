@@ -1,8 +1,9 @@
 DELIMITER $$
 
 -- A claim is private to its owning transaction. A committed receipt is immutable.
+-- Match operation_code so a locking lookup can use both primary key columns.
 CREATE PROCEDURE voltgrid.vg_claim(
-    IN p_operation VARCHAR(32), IN p_key VARBINARY(96), IN p_digest BINARY(32),
+    IN p_operation VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin, IN p_key VARBINARY(96), IN p_digest BINARY(32),
     OUT p_code VARCHAR(32), OUT p_ref VARBINARY(96), OUT p_at DATETIME(6)
 )
 SQL SECURITY INVOKER
@@ -31,7 +32,7 @@ END$$
 CREATE PROCEDURE voltgrid.vg_audit(
     IN p_actor_type VARCHAR(24), IN p_actor VARBINARY(96),
     IN p_target_type VARCHAR(32), IN p_ref VARBINARY(96),
-    IN p_operation VARCHAR(32), IN p_key VARBINARY(96), IN p_detail VARCHAR(256),
+    IN p_operation VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin, IN p_key VARBINARY(96), IN p_detail VARCHAR(256),
     IN p_event DATETIME(6)
 )
 SQL SECURITY INVOKER
