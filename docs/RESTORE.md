@@ -1,5 +1,7 @@
 # Restore VoltGrid on a separate MySQL instance
 
+For a single import file with data and the final index, use the [course SQL guide](../04_SQL/12_Export/README.md). The steps below reproduce the development and validation sequence. Choose one route per fresh instance.
+
 The SQL uses the schema name `voltgrid` explicitly. Use a new instance with no existing VoltGrid schemas, accounts or roles. The original server was MySQL 8.0.46. We repeated the table, load and query checks on 8.0.44 using Python 3.12.10.
 
 ## 1. Check the connection
@@ -26,6 +28,18 @@ Use a batch client that handles `DELIMITER` and stops at the first error. DDL ca
 To reproduce the historical Phase 5.7 build only, use the [two original exports](../04_SQL/12_Export) in order on a separate empty schema instead of steps 2 and 3. These files predate the receipt locking fix and second booking login. The [two-customer test](../VERIFICATION.md#two-customers-one-port) runs independently with its own fixtures.
 
 ## 3. Load and verify the data
+
+The loader checks the ten history triggers through `information_schema.TRIGGERS`. On the dedicated test server, the administrator granted the trusted developer `TRIGGER` on the five protected tables so all ten were visible. This privilege allows trigger changes. Keep it away from runtime accounts. Check visibility as the developer before loading.
+
+```sql
+SELECT EVENT_OBJECT_TABLE, COUNT(*) AS guards
+FROM information_schema.TRIGGERS
+WHERE TRIGGER_SCHEMA = 'voltgrid'
+GROUP BY EVENT_OBJECT_TABLE
+ORDER BY EVENT_OBJECT_TABLE;
+```
+
+Expect two each for `audit_logs`, `operation_requests`, `session_charges`, `session_energy_records` and `tariff_versions`. If the inventory differs, check the deployment and account before continuing.
 
 From the repository root, use a fresh generated-data directory and keep other writers off the instance. Each pilot must leave all 32 tables empty. The failure pilot expects duplicate-key error 1062. The loader preserves existing run records.
 
