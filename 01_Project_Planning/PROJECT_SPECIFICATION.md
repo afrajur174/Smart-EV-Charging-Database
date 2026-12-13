@@ -1,27 +1,23 @@
-# Project specification
+# VoltGrid project specification
 
-## Project identity
+**Design, Implementation and Performance Optimization of a Smart EV Charging Network Management Database Based on MySQL**
 
-| Field | Value |
-| --- | --- |
-| Project | VoltGrid |
-| Official academic title | Design, Implementation and Performance Optimization of a Smart EV Charging Network Management Database Based on MySQL. |
-| Project type | University Database Fundamentals and Systems final project |
-| Objective | Develop and evaluate a relational database for managing a smart EV charging network |
+Database Fundamentals and Systems · [FETH AYOUB and SOYKOT AFRAJUR RAHMAN](../CONTRIBUTORS.md)
 
-## Confirmed requirements and constraints
+## What the database must answer
 
-- Use MySQL 8.0 as the target database and Python for data generation, with VS Code, SQLTools and MySQL Workbench in the declared Windows 11 environment. Use Git for version control when repository setup is authorized.
-- Cover charging stations and ports, customers and EVs, charging sessions and energy monitoring, reservations, pricing and tariffs, payments, fault detection and maintenance records, and network analytics in the eventual project.
-- Include normalization, advanced SQL operations, database performance benchmarking and index optimization.
-- Produce an academic report exceeding 3,000 words. Confirm the course's word-count and submission rules against the supplied template before packaging.
-- Phase 1 is limited to creating the requested planning structure and files. SQL execution and database changes are prohibited in this phase.
+- Who can reserve a port, and what happens if two drivers request it at the same time?
+- Which vehicle, ownership period, meter readings and price explain a particular charge?
+- How much revenue was issued, collected and refunded?
+- Which stations need maintenance, and how do faults affect charging?
+- Which queries benefit from an index as the number of sessions grows?
 
-## Detailed design baseline and proposals
+## Design decisions
 
-- Use one flat CNY per-kWh tariff version effective at actual charging start. Retain it through the session and preserve historical charges. Time-of-use pricing is excluded.
-- Use synthetic data to demonstrate occupancy, utilization, energy delivered, revenue, reservation outcomes and maintenance trends. Confirm metric definitions, data volumes and target queries before generating data.
-- Represent idempotent payment attempts, definitive failures, reconciliation and full or partial refunds. Preserve issued charges. Refunds lower net revenue without automatically reopening a paid charge.
-- Consider views, CTEs and window functions for reporting. Assess normal forms and document any deliberate trade-offs.
-- Compare the integrity-index baseline with optional indexes on fixed data. The benchmark plan includes reproducible workloads and a proposed 10% practical improvement threshold. Confirm feasibility and measurement setup before experiments.
-- The [requirements map](../03_Database_Design/REQUIREMENTS_TRACEABILITY.md) records approved operating policies and remaining design choices.
+We use MySQL 8.0 with InnoDB. The [32 tables](../03_Database_Design/LOGICAL_DATABASE_SCHEMA.md) separate equipment, customers, reservations, charging, metering, billing and maintenance. Ownership and tariff histories let us explain an earlier session after the vehicle changes hands or the price changes.
+
+A session keeps the tariff version effective when charging starts. Energy and money use decimal arithmetic. Each session can have one issued charge, several payment attempts and refunds against a successful payment. The project models these operations with synthetic records. It does not contact a payment provider.
+
+## How we evaluate it
+
+The [requirements map](../03_Database_Design/REQUIREMENTS_TRACEABILITY.md) connects business rules to tests. We check constraints on an empty schema, run two customers against the same port and reconcile the loaded data. We compare query plans and timings at 10,000, 50,000 and 100,000 sessions. [Results](../VERIFICATION.md) · [Course SQL file](../04_SQL/12_Export/README.md)
