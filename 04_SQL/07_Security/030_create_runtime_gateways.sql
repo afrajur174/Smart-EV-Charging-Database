@@ -30,8 +30,13 @@ SQL SECURITY DEFINER
 READS SQL DATA
 BEGIN
     DECLARE v_login VARCHAR(32);
-    CALL voltgrid.vg55_require_login('vg55_customer','',v_login);
-    SELECT user_id INTO p_customer FROM voltgrid.users WHERE user_code = 'VG55_CUSTOMER';
+    CALL voltgrid.vg55_require_login('vg55_customer','vg55_customer_b',v_login);
+    -- The authenticated login selects the customer. A booking cannot supply a user ID.
+    SELECT user_id INTO p_customer FROM voltgrid.users
+     WHERE user_code = CASE v_login
+         WHEN 'vg55_customer' THEN 'VG55_CUSTOMER'
+         WHEN 'vg55_customer_b' THEN 'VG55_CUSTOMER_B'
+     END;
     IF p_customer IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MYSQL_ERRNO = 51010, MESSAGE_TEXT = 'VG_RUNTIME_IDENTITY';
     END IF;
@@ -54,7 +59,7 @@ BEGIN
     DECLARE v_login VARCHAR(32);
     DECLARE v_key VARBINARY(96);
     DECLARE v_customer INT UNSIGNED;
-    CALL voltgrid.vg55_require_login('vg55_customer','',v_login);
+    CALL voltgrid.vg55_require_login('vg55_customer','vg55_customer_b',v_login);
     IF raw_p_key IS NOT NULL THEN
         IF OCTET_LENGTH(raw_p_key) > 64 THEN
             SIGNAL SQLSTATE '45000' SET MYSQL_ERRNO = 51012, MESSAGE_TEXT = 'VG_RUNTIME_INPUT';

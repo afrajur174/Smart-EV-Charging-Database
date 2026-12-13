@@ -17,6 +17,7 @@ SHOW GRANTS FOR 'vg55_admin'@'localhost' USING 'vg55_r_admin'@'%';
 SHOW GRANTS FOR 'vg55_ops'@'localhost' USING 'vg55_r_ops'@'%';
 SHOW GRANTS FOR 'vg55_finance'@'localhost' USING 'vg55_r_finance'@'%';
 SHOW GRANTS FOR 'vg55_customer'@'localhost' USING 'vg55_r_customer'@'%';
+SHOW GRANTS FOR 'vg55_customer_b'@'localhost' USING 'vg55_r_booking'@'%';
 SHOW GRANTS FOR 'vg55_technician'@'localhost' USING 'vg55_r_technician'@'%';
 SHOW GRANTS FOR 'vg55_analyst'@'localhost' USING 'vg55_r_analyst'@'%';
 SHOW GRANTS FOR 'vg55_auditor'@'localhost' USING 'vg55_r_auditor'@'%';

@@ -49,6 +49,12 @@ SET DEFAULT ROLE 'vg55_r_customer'@'%' TO 'vg55_customer'@'localhost';
 GRANT 'vg55_r_ops'@'%' TO 'vg55_ops'@'localhost';
 SET DEFAULT ROLE 'vg55_r_ops'@'%' TO 'vg55_ops'@'localhost';
 
+-- The second customer can book and read their reservations only.
+GRANT EXECUTE ON PROCEDURE voltgrid.vg55_customer_booking TO 'vg55_r_booking'@'%';
+GRANT EXECUTE ON PROCEDURE voltgrid.vg55_customer_reservations TO 'vg55_r_booking'@'%';
+GRANT 'vg55_r_booking'@'%' TO 'vg55_customer_b'@'localhost';
+SET DEFAULT ROLE 'vg55_r_booking'@'%' TO 'vg55_customer_b'@'localhost';
+
 GRANT 'vg55_r_admin'@'%' TO 'vg55_admin'@'localhost';
 SET DEFAULT ROLE 'vg55_r_admin'@'%' TO 'vg55_admin'@'localhost';
 
