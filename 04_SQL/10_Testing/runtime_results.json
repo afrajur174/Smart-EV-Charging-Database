@@ -1,0 +1,18 @@
+{
+  "mysql": "8.0.44",
+  "status": "passed",
+  "tls_logins": 8,
+  "analyst_regions": 2,
+  "customers": 2,
+  "same_slot_races": 20,
+  "observed_two_waiters": 25,
+  "other_races": [
+    "different ports",
+    "adjacent slots",
+    "partial overlap",
+    "same vehicle",
+    "duplicate request"
+  ],
+  "matched_receipts_and_events": 50,
+  "unlocked_project_accounts_at_end": 0
+}
