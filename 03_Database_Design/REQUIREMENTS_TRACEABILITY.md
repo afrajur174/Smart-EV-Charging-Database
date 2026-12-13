@@ -1,6 +1,6 @@
 # Functional requirements traceability
 
-All 12 Phase 2 functional requirements have conceptual coverage. This matrix preserves existing FR and BR identifiers. Phase 3.1 adds planned validation for the approved policies. Tests are planned for later authorized phases. See the functional requirements (project records) and business rules (project records).
+The first table maps 12 functional requirements (FR) to business rules (BR) and validation cases (VT). Later sections record what each implementation phase tested. [Current results](../VERIFICATION.md)
 
 | FR | Subsystems | Primary conceptual entities | Relationships | Business rules | Planned validation |
 | --- | --- | --- | --- | --- | --- |
@@ -17,11 +17,11 @@ All 12 Phase 2 functional requirements have conceptual coverage. This matrix pre
 | FR-011 | Network Analytics, Charging Operations, Billing and Payments | regions, stations, charging_ports, charging_sessions, reservations, status histories, session_energy_assessments, session_charges, payments, refunds, fault_events, maintenance_tasks | R01, R03, R09, R11, R14, R18–R23, R29–R32, R35–R36 | BR-003–BR-010 | VT-11. Independently reconcile volume, energy, utilization, outage duration, bookings, billed and collected amounts, refunds and maintenance. Test CST midnight boundaries independently for session completion, capture and refund completion. Prevent double counting when joining child records or overlapping outages. |
 | FR-012 | Historical Records and Auditing, Charging Infrastructure, Customer and Vehicle Management, Billing and Payments | vehicle_ownerships, status histories, tariff_versions, session_energy_assessments, session_charges, payments, refunds, audit_logs | R05, R10, R12–R13, R17–R19, R28, R30–R32, R35–R36 | BR-002, BR-006–BR-010 | VT-12. Retire a port, change ownership, publish a new tariff and issue a refund. Prior owners, rate, assessment, bill, outcome and provenance remain queryable. Test audit validation and actor attribution after retirement. |
 
-## Gaps and dependencies
+## Scope and dependencies
 
-All 12 FRs have conceptual coverage. Implementation evidence remains pending. Open policy parameters are tracked by DR identifier in the decision review (project records). Customer reviews and chargebacks are excluded from the initial scope.
+All 12 requirements have conceptual coverage. Customer reviews and chargebacks are outside the project scope.
 
-This phase contributes conceptual integrity and history controls to NFR-001, NFR-003 and NFR-004. Formal dependency analysis and normalization (NFR-002) begin in Phase 4 upon approval. Performance, scalability and reproducibility (NFR-005–008) require the later logical, implementation and experimental artifacts and evidence.
+See [normalization](NORMALIZATION_ANALYSIS.md) for the functional dependencies and [performance tests](../04_SQL/11_Performance/README.md) for the workload comparisons.
 
 ## Phase 4 logical overlay
 
@@ -60,13 +60,13 @@ Constraints (project records) · [Transactions](TRANSACTION_DESIGN.md) · Logica
 | FR-004–006 | Port and ownership references, nullable fulfillment uniqueness, booking window and lifecycle predicates, raw evidence and accepted-assessment keys. | Booking concurrency, startup and restart, exact metering validation and expiry remain runtime work. |
 | FR-007–008 | Tariff, accepted assessment, immutable bill structure, DECIMAL amount check, payment/refund tokens and row ranges. | Approved ±60-second and power metering rules, tariff binding, issued charge protection, reconciliation and refund headroom require trusted runtime enforcement. |
 | FR-009–011 | Fault/maintenance targets, XOR, state/time checks, and source facts supporting CST measures. | Fault attribution, time overlap unions, operator clearance and reporting queries need later phases. |
-| NFR-001–008 | Static catalog reconciliation, exact domains, deterministic ordering and read-only metadata verifiers. | Deployment behavior, write-path privilege and concurrency, generator reproducibility and benchmark results remain pending. |
+| NFR-001–008 | Catalog reconciliation, exact domains, deterministic ordering and metadata checks | Later sections cover deployment, writes, concurrency, data generation and performance. |
 
 Phase 5.1 static evidence and runtime limits are in the compatibility review (project records).
 
 ## Phase 5.2 runtime evidence
 
-The owner reported successful manual deployment of all nine layers. Direct CLI verification matched the approved tables, columns, keys, FK actions, indexes, engines, collations and all 176 enforced CHECK predicates supporting FR-001–012 and NFR-001. No unexpected views, routines, triggers or generated columns were found. The authorized Workbench result confirms zero scheduled events. Phase 5.2 definition verification is complete. Event inventory screenshot (project records) Application behavior, negative constraint tests, UTC write behavior, concurrency and benchmarks remain in their later phases. Phase 5.2 final review (project records)
+We deployed nine table layers and checked the columns, key actions, indexes, engines, collations and 176 enforced checks. The initial schema contained no application views, routines, triggers or events. These checks ran before the procedure installation.
 
 ## Phase 5.3 runtime evidence
 
@@ -105,7 +105,7 @@ The deployed procedures cover all 13 transaction contracts. The 16 operational s
 | --- | --- | --- |
 | FR-002/003/006, NFR-003 | Direct runtime identity binding, customer-owned reservation access and protected helper entry points | Seven TLS identities were verified. The runtime suite passed 45 assertions, including cross-customer denial and protected entry-point tests. |
 | FR-004/005/007–010 | Distinct operator, administrator, technician and finance wrappers, plus immutable raw readings and charges | Operational regression passed 187 assertions. All ten history guards and 68 targeted probes were verified across the UPDATE and DELETE stages. |
-| FR-011/012, NFR-003 | Role-scoped audit view and protected audit, tariff and receipt rows | Restricted auditor reporting passed. The owner accepted the deferred analyst read, and the trusted developer inventory query is available. |
+| FR-011/012, NFR-003 | Role-scoped audit view and protected audit, tariff and receipt rows | Auditor reporting passed. The original analyst read failed. The [current role configuration](../04_SQL/07_Security/075_analyst_view_role.sql) passed a separate regional inventory test. |
 | NFR-001/004/007 | Staged fixtures, immutable history triggers, regression gates, before-and-after definition verification | All 647 original declarative tests and 36 replacement INSERT checks passed. The 53-object inventory matched and all 32 tables were empty. |
 
 The independent Phase 5.5 review links FR-002/004/005/010 and NFR-001/003/004 to ownership and assignment checks, the verified clock correction and gateway session guards. It maps FR-007/012 and NFR-001/007 to the 45 historical mutation cases and their revised trigger, INSERT or pre-trigger evidence. Six findings (project records) Case reconciliation (project records)
@@ -124,4 +124,4 @@ The final live definition review preserved all safeguards and the Phase 5.6 tran
 
 ## Phase 7 through 9 evidence
 
-The 40 developer queries supply analytical evidence across FR-001–012. For NFR-005, physical baselines and paired results, plans, storage estimates, the write probe and the final index inventory are preserved. For NFR-006, all three checksum-verified archives were measured as physical datasets. The restricted analyst limitation and untested fresh full restore remain recorded. [Analytics catalog](../04_SQL/09_Queries/ANALYTICAL_QUERY_CATALOG.md) [Performance evidence](../07_Performance_Results/PHASE_7_TO_9_REPORT.md)
+The [40 analytical queries](../04_SQL/09_Queries/ANALYTICAL_QUERY_CATALOG.md) cover FR-001–012. The [performance results](../07_Performance_Results/PHASE_7_TO_9_REPORT.md) include plans, storage costs, a write probe and paired reads on three physical datasets. We subsequently verified a [fresh import](../04_SQL/12_Export/README.md) and [two-customer booking](../VERIFICATION.md#two-customers-one-port).

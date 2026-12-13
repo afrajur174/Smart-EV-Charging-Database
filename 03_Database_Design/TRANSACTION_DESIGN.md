@@ -1,6 +1,6 @@
 # Logical transaction and concurrency design
 
-These contracts specify future trusted writes. No executable procedure is included. Authorize the actor and normalize inputs before opening a receipt and repeat authorization as needed on replay. Deny ordinary direct writes to guarded tables. Use one short InnoDB transaction for each effect; capture and refund request/outcome are separate short transactions around simulated processing. Never hold database locks while waiting for a timer or simulated response.
+The [stored procedures](../04_SQL/04_Stored_Procedures) implement these contracts. The [runtime gateways](../04_SQL/07_Security/030_create_runtime_gateways.sql) check the caller before a write. Each database effect has its own short transaction. Capture and refund requests commit separately from their outcomes so no lock stays open while waiting for a simulated response.
 
 ## Common lock and retry protocol
 
@@ -18,6 +18,8 @@ Acquire guards in this order. Sort identifiers within each class, including mult
 | 7 | Domain rows in order of ownership, reservation, session, fault, fault block, maintenance task, then meter segment, raw reading, anomaly, assessment and evidence memberships |
 | 8 | Issued charge, payment, refund in that order |
 | 9 | Append attributed audit records |
+
+The receipt lookup uses both primary key columns. The operation name uses the same ASCII binary collation as `operation_code`. This prevents the locking read from scanning another customer's receipt in the [two-driver test](../VERIFICATION.md#two-customers-one-port).
 
 At rank 0, claim the unique receipt scope inside the transaction. An internal claim is uncommitted until the outcome fields are set. Replays of identical scoped inputs return the committed outcome after authorization; conflicting digests are rejected. Use globally issued or actor-scoped request keys with canonicalized safe payload and actor identity in the digest. Commit matching receipt, domain effects and required audit events together. Rejected attempts may commit a rejection receipt and redacted audit event with no invalid domain row. Lock timeouts may only roll back one statement by default, while deadlocks can roll back the transaction. Explicitly roll back all work for either, perform bounded backoff, and restart in the same order with the same key. Reconcile uncertain commits by receipt before replay. Also allow engine-acquired FK/index locks to deadlock despite the application order. [InnoDB error handling](https://dev.mysql.com/doc/refman/8.0/en/innodb-error-handling.html)
 
