@@ -2,13 +2,13 @@
 
 All entities, equipment, prices, demand and financial activity are simulated. Shanghai, Beijing, Shenzhen, Nanjing and Hangzhou label fictional regions. The generator uses Python's standard library and the native `mysql.exe` login path. [Configuration](dataset_config.json) [Target specification](DATASET_SPECIFICATION.md) [Synthetic assumptions](SYNTHETIC_ASSUMPTIONS.md)
 
-The reference dataset is already committed on the authorized local instance. The historical run retained 3,145,336 rows across 32 tables. Use the instructions below to reproduce archives or to load an explicitly authorized empty target. [Phase 6 completion](PHASE_6_COMPLETION_REPORT.md) [Validation and distributions](DATASET_VALIDATION_REPORT.md)
+The reference run retained 3,145,336 rows across 32 tables. Use the instructions below to reproduce archives or to load an explicitly authorized empty target. [Phase 6 completion](PHASE_6_COMPLETION_REPORT.md) [Validation and distributions](DATASET_VALIDATION_REPORT.md)
 
-Phases 8 and 9 benchmarked the verified 10k and 50k archives in dedicated physical schemas beside the 100k reference. Both smaller schemas retain the 77-index baseline. The 100k reference also carries the retained optional metering index. [Physical tier inventory](../07_Performance_Results/tier_inventory.csv) [Research results](../07_Performance_Results/PHASE_7_TO_9_REPORT.md)
+Phases 8 and 9 benchmarked the verified 10k and 50k archives in dedicated physical schemas beside the 100k reference. Both smaller schemas used the 77-index baseline. The final 100k reference also included the retained optional metering index. [Physical tier inventory](../07_Performance_Results/tier_inventory.csv) [Research results](../07_Performance_Results/PHASE_7_TO_9_REPORT.md)
 
 ## Reproduce the archives
 
-Run these from the project root with the configured Python 3.15 runtime.
+Run these from the project root with Python 3.12, the version used for our repeat checks.
 
 ```powershell
 python.exe -B 05_Data/build_dataset.py pilot
@@ -21,7 +21,7 @@ Each generated directory contains one gzip INSERT stream per table and a manifes
 
 ## Load and verify
 
-The loader uses `voltgrid_dev@localhost` on the pinned local server and requires the empty reviewed schema for pilot or commit. Run the loader only during the authorized exclusive data-loading window. It acquires the VoltGrid loader lock and verifies all ten history guards, all 32 InnoDB tables, archive hashes and active FK and unique checks. An administrator session is unnecessary.
+The loader checks the configured server and account (default `voltgrid_dev@localhost`). It requires empty tables for the pilots and initial commit. Follow the [connection and trigger visibility steps](../docs/RESTORE.md) first. Run the loader only during the authorized exclusive data-loading window. It acquires the VoltGrid loader lock and verifies all ten history guards, all 32 InnoDB tables, archive hashes and active FK and unique checks. An administrator session is unnecessary.
 
 ```powershell
 python.exe -B 05_Data/load_dataset.py pilot pilot
@@ -35,4 +35,5 @@ The commit stays in one DML transaction. The same session validates exact counts
 
 If a failure happens before commit, preserve the execution record and wait for rollback to finish. Compare all 32 counts against the original empty baseline before any further attempt. If commit acknowledgement was lost, compare the live counts against the manifest and use the read-only validation mode to reconcile a matching result. A mixed or unexpected result requires investigation. After a confirmed commit, preserve the dataset and use an independently authorized empty restore target for a different tier. The history guards protect existing rows from cleanup. [Restore guide](../docs/RESTORE.md)
 
-Archive generation and ingestion times are implementation measurements. Formal workload benchmarking and index comparisons belong to the next authorized phase.
+
+For a single SQL import file, follow the [export guide](../04_SQL/12_Export/README.md). For the workload results, see the [benchmark comparisons](../07_Performance_Results/optimization_across_tiers.csv).
