@@ -20,10 +20,10 @@ Use a batch client that handles `DELIMITER` and stops at the first error. DDL ca
 
 1. As administrator, [create the schema](../04_SQL/01_Database/001_create_database.sql). Use a dedicated developer with schema-scoped permissions for the table definitions, fixture tests, routine creation and data load.
 2. As developer, run [the table files](../04_SQL/02_Tables) in filename order. Run `python -B 04_SQL/10_Testing/Phase_5_3/run_tests.py` from the project root while the tables are empty. Expect 647 passes and unchanged row counts.
-3. Run [the procedure files](../04_SQL/04_Stored_Procedures) in filename order as developer. As administrator, review and run [the security export](../04_SQL/12_Export/02_admin_security.sql). It creates the locked accounts, roles, gateways, views and triggers.
+3. Run [the procedure files](../04_SQL/04_Stored_Procedures) in filename order as developer. As administrator, follow the [fresh security installation](../04_SQL/07_Security/SECURITY_ARCHITECTURE.md#fresh-installation) for the current roles, gateways, views and triggers. Leave the logins locked.
 4. Check that the loader sees all ten history triggers. In our isolated test the developer saw zero until the administrator assigned the table-level `TRIGGER` privilege on `audit_logs`, `operation_requests`, `session_charges`, `session_energy_records` and `tariff_versions`. That privilege also permits trigger changes. Use it only for the trusted setup account during the load and remove any temporary grants afterwards.
 
-For an installation without the 647 schema tests, [the combined export](../04_SQL/12_Export/01_tables_and_legacy.sql) replaces the separate table and procedure files. Run the security export once in either case.
+To reproduce the historical Phase 5.7 build only, use the [two original exports](../04_SQL/12_Export) in order on a separate empty schema instead of steps 2 and 3. These files predate the receipt locking fix and second booking login. The [two-customer test](../VERIFICATION.md#two-customers-one-port) runs independently with its own fixtures.
 
 ## 3. Load and verify the data
 
