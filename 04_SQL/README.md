@@ -1,6 +1,6 @@
 # VoltGrid SQL
 
-Use a dedicated MySQL instance with an empty `voltgrid` schema. The [restore guide](../docs/RESTORE.md) covers account checks and the load sequence.
+For a single file with all data, see the [SQL import guide](12_Export/README.md). For the staged installation below, use a dedicated MySQL instance with an empty `voltgrid` schema. The [restore guide](../docs/RESTORE.md) covers account checks and the load sequence.
 
 | Step | Files | Expected result |
 | --- | --- | --- |
@@ -10,15 +10,16 @@ Use a dedicated MySQL instance with an empty `voltgrid` schema. The [restore gui
 | 4 | [Generate and load data](../05_Data/README.md) | Two pilot rollbacks, followed by a verified 100k load |
 | 5 | [Run the analytical queries](09_Queries/run_analytics.py) | 40 result files and independent checks |
 
-The two files in [12_Export](12_Export) preserve Phase 5.7. They predate the concurrency and role changes. Use the numbered steps above for the current version. To test booking and permissions on a temporary server, follow [the runtime instructions](../VERIFICATION.md#two-customers-one-port).
+The two numbered SQL files in [12_Export](12_Export) preserve Phase 5.7. They predate the concurrency and role changes. Use the numbered steps above for the current version. To test booking and permissions on a temporary server, follow [the runtime instructions](../VERIFICATION.md#two-customers-one-port).
 
 ## Quick checks
 
-Run these commands from the repository root. Neither one needs a running database.
+Run these commands from the repository root. These checks use local files only.
 
 ```sh
 python -B 04_SQL/10_Testing/Phase_5_3/run_tests.py --prepare
 python -B 04_SQL/09_Queries/test_analytics.py
+python -B 04_SQL/check_evidence.py
 ```
 
 For a live schema test, omit `--prepare` at step 2. The [six metadata checks](10_Testing) run before and after the test cases. The runner stops if any verifier is missing or duplicated.
