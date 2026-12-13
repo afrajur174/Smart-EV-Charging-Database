@@ -31,6 +31,10 @@ The original experiment compared 10,000, 50,000 and 100,000 sessions. At 100,000
 
 Does the same index help for a month of data? In our repeat on MySQL 8.0.44, the drop in median server time went from 91.37% for one day to 21.92% for 30 days. In one 50k trial MySQL ignored the index entirely. [See the date ranges, plans and timings](04_SQL/11_Performance/README.md)
 
-The original security run passed 45 of 46 checks. The restricted analyst view returned MySQL error 1143. [Verification notes](VERIFICATION.md) explain the separate test of a read-only procedure.
+## Can two drivers book the same port?
+
+We sent two requests at the same time for the same port and half hour. A locking read in the receipt table sometimes caused a deadlock. After we matched the lookup to the primary key, all 20 races produced one booking and one `BOOKING_CONFLICT`. Both drivers could book when one slot ended exactly as the next began.
+
+The [runtime test](04_SQL/10_Testing/run_runtime.py) starts a temporary MySQL server. It checks eight logins, including two customers who cannot read or cancel each other's bookings. [Results and instructions](VERIFICATION.md#two-customers-one-port)
 
 [Schema and keys](03_Database_Design/LOGICAL_DATABASE_SCHEMA.md) · [Transactions](03_Database_Design/TRANSACTION_DESIGN.md) · [Synthetic data](05_Data/README.md) · [Project history](GITHUB_COMPLETION_REPORT.md)

@@ -24,6 +24,29 @@ If one of ten canceled reservations had a session link, the group could pass the
 
 A temporary test user with only the analyst role reproduced error 1143 on the original inventory view. The [optional procedure](04_SQL/07_Security/070_analyst_regional_inventory.sql) returned all five regional totals, matching the trusted query. A direct read of the regions table still failed with error 1142. The original analyst account stayed locked.
 
-The procedure is a separate way to read the totals. The original view still fails on this setup. Installing the procedure brings the routine count from 41 to 42 and leaves the 32 tables unchanged. We did not rerun the full set of 46 runtime assertions.
+That optional procedure brings the routine count from 41 to 42. The original export still contains the earlier view setup. The current [security scripts](04_SQL/07_Security/SECURITY_ARCHITECTURE.md) give the locked view owner a default role for the three tables it could already read. On a fresh installation the analyst read the correct totals for two regions, including an empty one. Direct reads of the underlying regions table still failed. This is a separate test from the original 45 of 46 checks.
+
+## Two customers, one port
+
+Run from the project root with Python 3.12 and MySQL 8.0 installed. Set the path to the directory containing both `mysql` and `mysqld`. The test creates its own loopback server in the user's temporary directory, installs the current SQL files, loads [two synthetic customers](04_SQL/10_Testing/runtime_fixture.sql) and removes the server after the run. It requires no existing database or credentials.
+
+```sh
+python -B 04_SQL/10_Testing/run_runtime.py --mysql-bin "C:/MySQL/bin"
+```
+
+A third connection holds the station row until MySQL shows two waiting threads. The test releases the lock and checks the responses, stored reservations, receipts and audit events. An error or a missing waiter fails the run.
+
+Before the fix, InnoDB reported error 1213 in `vg_claim`. Each transaction held its own receipt and waited for the other customer's receipt. We matched the operation parameters and local variables to the `ascii_bin` column in the composite primary key. We kept the transaction and row locks in place.
+
+| Case | Observed on MySQL 8.0.44 |
+| --- | --- |
+| Same port and time, 20 rounds | One confirmation and one conflict each round |
+| Partial overlap on the same port | One confirmation and one conflict |
+| Different ports or adjacent slots | Both requests succeeded in each case |
+| Same vehicle on two ports | One confirmation and one conflict |
+| Same request sent twice | One reservation, one replay with the same ID and timestamp |
+| Other customer's booking | Both customers were denied cancellation and only saw their own history |
+
+[Saved results](04_SQL/10_Testing/runtime_results.json) cover 25 simultaneous pairs and 50 matched receipt and audit records, including a cancellation. All eight runtime logins negotiated TLS. The test checks their procedure grants and denied direct access. It exercises booking and reporting with live data. It does not run every business operation under every role.
 
 [Restore sequence](docs/RESTORE.md) · [Original security results](04_SQL/10_Testing/PHASE_5_5_COMPLETION_REPORT.md) · [Reference hashes](04_SQL/09_Queries/evidence/analytics_results.json)
